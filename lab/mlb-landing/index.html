@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TAIL.TRADE MLB — Trade Baseball Like Never Before</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0C0E12;
+      --surface:  #0F1419;
+      --surface2: #1A1F26;
+      --border:   #2A3038;
+      --text:     #FFFFFF;
+      --muted:    #6B7280;
+      --lime:     #B2ED68;
+      --crimson:  #B30F43;
+      --accent:   #676FFF;
+      --font:     'Space Grotesk', sans-serif;
+      --mono:     'Space Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font); overflow-x: hidden; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; height: 64px;
+      background: rgba(12,14,18,0.88); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(42,48,56,0.5);
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--mono); font-size: 14px; letter-spacing: 0.05em;
+      color: white; text-decoration: none;
+    }
+    .nav-badge {
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em;
+      color: var(--lime);
+    }
+    .pulse-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--lime); box-shadow: 0 0 8px var(--lime);
+      animation: dot-pulse 2s ease-in-out infinite;
+    }
+    @keyframes dot-pulse { 0%,100% { opacity:1; } 50% { opacity:0.35; } }
+    .nav-cta {
+      background: var(--lime); color: #0C0E12;
+      font-family: var(--mono); font-size: 12px; font-weight: 700;
+      letter-spacing: 0.1em; padding: 9px 20px;
+      border: none; cursor: pointer; transition: opacity .2s;
+    }
+    .nav-cta:hover { opacity: .85; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh; position: relative; overflow: hidden;
+      display: flex; align-items: center;
+      padding: 80px 40px 40px;
+    }
+    .hero-copy { width: 50%; position: relative; z-index: 2; }
+
+    .eyebrow {
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em;
+      color: var(--lime); margin-bottom: 28px;
+    }
+    .eyebrow-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--lime); flex-shrink: 0;
+    }
+
+    h1 {
+      font-family: var(--mono); font-weight: 700;
+      font-size: clamp(42px, 5.5vw, 76px);
+      line-height: 1.0; letter-spacing: -0.02em;
+      text-transform: uppercase; margin-bottom: 24px;
+    }
+    .hero-sub {
+      font-size: 16px; line-height: 1.65;
+      color: rgba(255,255,255,0.62);
+      max-width: 460px; margin-bottom: 40px;
+    }
+
+    .hero-ctas { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 48px; }
+    .btn-long {
+      background: transparent; border: 2px solid var(--lime); color: var(--lime);
+      font-family: var(--mono); font-size: 12px; font-weight: 700;
+      letter-spacing: 0.1em; padding: 14px 28px;
+      cursor: pointer; transition: all .18s; text-transform: uppercase;
+    }
+    .btn-long:hover, .btn-long.active { background: var(--lime); color: #0C0E12; }
+    .btn-short {
+      background: transparent; border: 2px solid var(--crimson); color: var(--crimson);
+      font-family: var(--mono); font-size: 12px; font-weight: 700;
+      letter-spacing: 0.1em; padding: 14px 28px;
+      cursor: pointer; transition: all .18s; text-transform: uppercase;
+    }
+    .btn-short:hover, .btn-short.active { background: var(--crimson); color: white; }
+    .hero-hint { font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em; color: var(--muted); }
+
+    .hero-stats { display: flex; gap: 40px; }
+    .stat-val { font-family: var(--mono); font-size: 24px; font-weight: 700; color: white; }
+    .stat-label { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    #hero-canvas {
+      position: absolute; right: -60px; top: 0;
+      width: 65%; height: 100%;
+    }
+
+    /* field grid at bottom */
+    .field-grid {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 240px;
+      pointer-events: none;
+      background: linear-gradient(to bottom, transparent, rgba(178,237,104,0.02) 60%, rgba(178,237,104,0.055));
+      mask-image: linear-gradient(to bottom, transparent, white 45%);
+    }
+    .field-grid svg { width: 100%; height: 100%; opacity: 0.13; }
+
+    /* ── TICKER ── */
+    .ticker {
+      overflow: hidden; background: var(--surface);
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      height: 38px; display: flex; align-items: center;
+    }
+    .ticker-track { display: flex; animation: tick 32s linear infinite; white-space: nowrap; }
+    .ticker-item {
+      font-family: var(--mono); font-size: 11px;
+      padding: 0 22px; display: flex; align-items: center; gap: 9px;
+    }
+    .t-team { color: white; font-weight: 700; }
+    .t-price { color: var(--muted); }
+    .t-chg { font-weight: 700; }
+    .t-chg.up  { color: var(--lime); }
+    .t-chg.dn  { color: var(--crimson); }
+    .t-sep { color: rgba(42,48,56,0.8); }
+    @keyframes tick { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    /* ── MARKETS ── */
+    .section { padding: 80px 40px; }
+    .section-header {
+      display: flex; align-items: baseline; gap: 16px; margin-bottom: 40px;
+    }
+    .section-label {
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      letter-spacing: 0.22em; text-transform: uppercase; color: var(--lime);
+    }
+    .section-rule { flex: 1; height: 1px; background: var(--border); }
+    .section-meta { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+    .markets-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+      background: var(--border);
+    }
+    .mcard {
+      background: var(--bg); padding: 24px;
+      position: relative; cursor: pointer;
+      transition: background .18s;
+    }
+    .mcard:hover { background: var(--surface); }
+    .mcard-accent {
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    }
+    .mcard-accent.up  { background: var(--lime); }
+    .mcard-accent.dn  { background: var(--crimson); }
+    .mcard-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .mcard-abbrev { font-family: var(--mono); font-size: 26px; font-weight: 700; line-height: 1; }
+    .mcard-abbrev.up { color: var(--lime); }
+    .mcard-abbrev.dn  { color: var(--crimson); }
+    .mcard-badge {
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      padding: 3px 8px; margin-top: 4px;
+    }
+    .mcard-badge.up { background: rgba(178,237,104,0.1); color: var(--lime); }
+    .mcard-badge.dn  { background: rgba(179,15,67,0.1);  color: var(--crimson); }
+    .mcard-name { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }
+    .mcard-price { font-family: var(--mono); font-size: 22px; color: white; margin-bottom: 2px; }
+    .mcard-vol   { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+    .sparkline   { height: 36px; margin-top: 14px; }
+    .mcard-footer {
+      display: flex; gap: 8px; margin-top: 14px;
+      padding-top: 14px; border-top: 1px solid var(--border);
+    }
+    .tbtn {
+      flex: 1; padding: 8px 0; font-family: var(--mono); font-size: 10px;
+      font-weight: 700; letter-spacing: 0.08em; cursor: pointer;
+      border: 1px solid; transition: all .14s; background: transparent;
+    }
+    .tbtn-long  { border-color: var(--lime);    color: var(--lime); }
+    .tbtn-long:hover  { background: var(--lime);    color: #0C0E12; }
+    .tbtn-short { border-color: var(--crimson);  color: var(--crimson); }
+    .tbtn-short:hover { background: var(--crimson);  color: white; }
+
+    /* ── FEATURES ── */
+    .features-bg { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .features-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1px; background: var(--border); margin-top: 40px;
+    }
+    .feat {
+      background: var(--surface); padding: 36px 32px;
+    }
+    .feat-num {
+      font-family: var(--mono); font-size: 36px; font-weight: 700;
+      color: var(--lime); margin-bottom: 16px; line-height: 1;
+    }
+    .feat-title {
+      font-family: var(--mono); font-size: 12px; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px;
+    }
+    .feat-desc { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+    /* ── MATCHUP STRIP ── */
+    .matchup-strip { padding: 80px 40px; }
+    .matchup-row { display: flex; gap: 1px; background: var(--border); }
+    .matchup-card {
+      flex: 1; background: var(--bg); padding: 28px 24px;
+      display: flex; flex-direction: column; gap: 16px;
+      transition: background .18s; cursor: pointer;
+    }
+    .matchup-card:hover { background: var(--surface); }
+    .matchup-header { font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; color: var(--muted); }
+    .matchup-teams {
+      display: flex; align-items: center; gap: 12px;
+      font-family: var(--mono); font-size: 18px; font-weight: 700;
+    }
+    .matchup-vs { font-size: 10px; color: var(--muted); }
+    .matchup-team-a { color: var(--lime); }
+    .matchup-team-b { color: var(--crimson); }
+    .matchup-meta { font-size: 11px; color: rgba(255,255,255,0.45); line-height: 1.5; }
+    .matchup-cta {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      letter-spacing: 0.1em; color: var(--lime);
+      border: 1px solid rgba(178,237,104,0.25); padding: 8px 14px;
+      width: fit-content; cursor: pointer; background: transparent;
+      transition: all .15s;
+    }
+    .matchup-cta:hover { background: rgba(178,237,104,0.08); border-color: var(--lime); }
+
+    /* ── CTA SECTION ── */
+    .cta-wrap {
+      padding: 120px 40px; text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .cta-wrap::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 55% at 50% 50%, rgba(178,237,104,0.055) 0%, transparent 68%);
+      pointer-events: none;
+    }
+    .cta-eye { font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em; color: var(--lime); margin-bottom: 24px; }
+    .cta-h2 {
+      font-family: var(--mono); font-weight: 700;
+      font-size: clamp(32px, 4.5vw, 64px);
+      text-transform: uppercase; letter-spacing: -0.02em;
+      line-height: 1.05; margin-bottom: 16px;
+    }
+    .cta-sub { font-size: 15px; color: rgba(255,255,255,0.5); margin-bottom: 44px; }
+    .cta-btn {
+      background: var(--lime); color: #0C0E12;
+      font-family: var(--mono); font-size: 13px; font-weight: 700;
+      letter-spacing: 0.12em; padding: 16px 44px;
+      border: none; cursor: pointer; text-transform: uppercase;
+      transition: opacity .2s; display: inline-block;
+    }
+    .cta-btn:hover { opacity: .85; }
+    .cta-disclaimer { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 20px; }
+
+    /* ── FOOTER ── */
+    footer { background: var(--surface); border-top: 1px solid var(--border); }
+    .footer-main { display: flex; justify-content: space-between; padding: 48px 40px 40px; border-bottom: 1px solid var(--border); }
+    .footer-brand-block {}
+    .footer-tagline { font-size: 12px; color: var(--muted); max-width: 260px; line-height: 1.65; margin-top: 12px; }
+    .footer-cols { display: flex; gap: 56px; }
+    .fcol-head { font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; margin-bottom: 16px; }
+    .fcol a { display: block; font-size: 13px; color: rgba(255,255,255,0.55); text-decoration: none; margin-bottom: 10px; transition: color .14s; }
+    .fcol a:hover { color: white; }
+    .footer-bottom { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; }
+    .footer-copy { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+    .footer-legal { font-size: 10px; color: rgba(107,114,128,0.55); max-width: 380px; text-align: right; line-height: 1.55; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .hero-copy { width: 100%; }
+      #hero-canvas { display: none; }
+      .markets-grid { grid-template-columns: 1fr 1fr; }
+      .features-grid, .matchup-row { grid-template-columns: 1fr; flex-direction: column; }
+      .footer-main { flex-direction: column; gap: 40px; }
+      nav { padding: 0 20px; }
+      .section, .matchup-strip, .cta-wrap { padding-left: 24px; padding-right: 24px; }
+    }
+    @media (max-width: 640px) {
+      .markets-grid { grid-template-columns: 1fr; }
+      .hero-stats { gap: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2L14.09 8.26L20.78 9.27L16.07 13.86L17.18 20.52L12 17.77L6.82 20.52L7.93 13.86L3.22 9.27L9.91 8.26L12 2Z" fill="white"/>
+    </svg>
+    TAIL.TRADE
+  </a>
+  <div class="nav-badge">
+    <div class="pulse-dot"></div>
+    6 MLB MARKETS LIVE
+  </div>
+  <button class="nav-cta">LAUNCH APP →</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow"><div class="eyebrow-dot"></div>TAIL.TRADE MLB — THE FIRST PERP FOR BASEBALL</div>
+    <h1>EVERY PITCH<br>HAS A<br>PRICE.</h1>
+    <p class="hero-sub">Trade Yankees, Dodgers, Red Sox and more — 30× leverage markets that move with every at-bat, roster move, and playoff run. The ball is the market. Pick a side.</p>
+    <div class="hero-ctas">
+      <button class="btn-long" id="btn-long" onclick="setDir(0)">LONG YANKEES ↑</button>
+      <button class="btn-short" id="btn-short" onclick="setDir(1)">SHORT RED SOX ↓</button>
+      <span class="hero-hint">← CLICK TO MOVE THE MARKET</span>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-val">30X</div><div class="stat-label">leverage</div></div>
+      <div><div class="stat-val">0%</div><div class="stat-label">orderbook slippage</div></div>
+      <div><div class="stat-val">6+</div><div class="stat-label">MLB teams live</div></div>
+    </div>
+  </div>
+  <canvas id="hero-canvas"></canvas>
+
+  <!-- field grid chrome -->
+  <div class="field-grid">
+    <svg viewBox="0 0 1400 240" preserveAspectRatio="none">
+      <line x1="0"    y1="60"  x2="1400" y2="60"  stroke="#B2ED68" stroke-width="0.6"/>
+      <line x1="0"    y1="120" x2="1400" y2="120" stroke="#B2ED68" stroke-width="0.6"/>
+      <line x1="0"    y1="180" x2="1400" y2="180" stroke="#B2ED68" stroke-width="0.6"/>
+      <line x1="233"  y1="0"   x2="233"  y2="240" stroke="#B2ED68" stroke-width="0.6"/>
+      <line x1="466"  y1="0"   x2="466"  y2="240" stroke="#B2ED68" stroke-width="0.6"/>
+      <line x1="700"  y1="0"   x2="700"  y2="240" stroke="#B2ED68" stroke-width="0.6"/>
+      <line x1="933"  y1="0"   x2="933"  y2="240" stroke="#B2ED68" stroke-width="0.6"/>
+      <line x1="1166" y1="0"   x2="1166" y2="240" stroke="#B2ED68" stroke-width="0.6"/>
+    </svg>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track" id="ticker-track"><!-- injected --></div>
+</div>
+
+<!-- LIVE MARKETS -->
+<section class="section">
+  <div class="section-header">
+    <span class="section-label">Live Markets</span>
+    <div class="section-rule"></div>
+    <span class="section-meta">6 TEAMS TRADEABLE NOW</span>
+  </div>
+  <div class="markets-grid" id="markets-grid"><!-- injected --></div>
+</section>
+
+<!-- FEATURED MATCHUPS -->
+<section class="matchup-strip">
+  <div class="section-header">
+    <span class="section-label">Featured Matchups</span>
+    <div class="section-rule"></div>
+    <span class="section-meta">PICK A SIDE ON THESE RIVALRIES</span>
+  </div>
+  <div class="matchup-row" id="matchup-row"><!-- injected --></div>
+</section>
+
+<!-- FEATURES -->
+<section class="section features-bg">
+  <div class="section-header">
+    <span class="section-label">Why TAIL.TRADE</span>
+    <div class="section-rule"></div>
+  </div>
+  <div class="features-grid">
+    <div class="feat">
+      <div class="feat-num">⚡</div>
+      <div class="feat-title">Live Game Oracle</div>
+      <div class="feat-desc">Prices update pitch-by-pitch. Run scored — market moves. Starting pitcher pulled — price spikes. No stale data, ever.</div>
+    </div>
+    <div class="feat">
+      <div class="feat-num">30×</div>
+      <div class="feat-title">Up to 30× Leverage</div>
+      <div class="feat-desc">Back your conviction on the Yankees making the playoffs or the Red Sox missing the cut. Small size, maximum conviction.</div>
+    </div>
+    <div class="feat">
+      <div class="feat-num">◈</div>
+      <div class="feat-title">Zero Slippage</div>
+      <div class="feat-desc">Perp structure with deep orderbook. No hidden spreads. Long or short — you get the price you see on the screen.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-wrap">
+  <div class="cta-eye">THE SEASON NEVER ENDS.</div>
+  <h2 class="cta-h2">PICK YOUR TEAM.<br>PLACE YOUR BET.</h2>
+  <p class="cta-sub">Who wins the Series? Back it with leverage on TAIL.TRADE.</p>
+  <button class="cta-btn">LAUNCH APP →</button>
+  <div class="cta-disclaimer">Available now · 6 MLB markets · More leagues coming</div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-main">
+    <div class="footer-brand-block">
+      <a class="nav-logo" href="#" style="text-decoration:none">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L14.09 8.26L20.78 9.27L16.07 13.86L17.18 20.52L12 17.77L6.82 20.52L7.93 13.86L3.22 9.27L9.91 8.26L12 2Z" fill="white"/>
+        </svg>
+        TAIL.TRADE
+      </a>
+      <p class="footer-tagline">The first perpetual exchange for sports. Trade every team with leverage — baseball, football, basketball and beyond.</p>
+    </div>
+    <div class="footer-cols">
+      <div class="fcol">
+        <div class="fcol-head">Product</div>
+        <a href="#">Trade</a>
+        <a href="#">Markets</a>
+        <a href="#">Rankings</a>
+        <a href="#">Portfolio</a>
+      </div>
+      <div class="fcol">
+        <div class="fcol-head">Sports</div>
+        <a href="#">MLB ↗</a>
+        <a href="#">NFL</a>
+        <a href="#">NBA</a>
+        <a href="#">Football</a>
+      </div>
+      <div class="fcol">
+        <div class="fcol-head">Company</div>
+        <a href="#">About</a>
+        <a href="#">Blog</a>
+        <a href="#">Twitter</a>
+        <a href="#">Discord</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 TAIL.TRADE. ALL RIGHTS RESERVED.</div>
+    <div class="footer-legal">Trading involves risk. Past performance does not guarantee future results. TAIL.TRADE is not affiliated with MLB or any team.</div>
+  </div>
+</footer>
+
+<script>
+/* ──────────────────────────────
+   MARKETS DATA  (plain script — runs immediately, no CDN wait)
+   ────────────────────────────── */
+const MARKETS = [
+  { abbrev:'NYY', name:'New York Yankees',       price:234.50, chg:+2.31, vol:'1.2M', up:true  },
+  { abbrev:'LAD', name:'Los Angeles Dodgers',    price:312.40, chg:+4.15, vol:'980K', up:true  },
+  { abbrev:'HOU', name:'Houston Astros',         price:189.30, chg:+1.22, vol:'740K', up:true  },
+  { abbrev:'BOS', name:'Boston Red Sox',         price:198.20, chg:-1.87, vol:'860K', up:false },
+  { abbrev:'SF',  name:'San Francisco Giants',   price:156.80, chg:-0.94, vol:'510K', up:false },
+  { abbrev:'TEX', name:'Texas Rangers',          price:167.50, chg:-2.41, vol:'620K', up:false },
+];
+
+const TICKER_DATA = [
+  { abbrev:'NYY', price:'$234.50', chg:'+2.31%', up:true  },
+  { abbrev:'LAD', price:'$312.40', chg:'+4.15%', up:true  },
+  { abbrev:'HOU', price:'$189.30', chg:'+1.22%', up:true  },
+  { abbrev:'BOS', price:'$198.20', chg:'-1.87%', up:false },
+  { abbrev:'SF',  price:'$156.80', chg:'-0.94%', up:false },
+  { abbrev:'TEX', price:'$167.50', chg:'-2.41%', up:false },
+  { abbrev:'CHC', price:'$143.20', chg:'+0.55%', up:true  },
+  { abbrev:'STL', price:'$178.90', chg:'-0.33%', up:false },
+  { abbrev:'ATL', price:'$221.10', chg:'+3.07%', up:true  },
+  { abbrev:'NYM', price:'$161.40', chg:'-1.15%', up:false },
+  { abbrev:'PHI', price:'$204.60', chg:'+1.88%', up:true  },
+  { abbrev:'SD',  price:'$172.30', chg:'-0.72%', up:false },
+];
+
+const MATCHUPS = [
+  { label:'RIVALRY SERIES', teamA:'NYY', teamB:'BOS', detail:'Yankee Stadium · Game 4 of 5 · 9 pitches in', blurb:'The oldest rivalry in baseball. Pick your side before first pitch.' },
+  { label:'WEST COAST CLASH', teamA:'LAD', teamB:'SF', detail:'Dodger Stadium · Regular Season · 3–2 LAD 6th inning', blurb:'Dodgers trying to pull away in the division. Giants fighting back.' },
+  { label:'AL WEST BATTLE', teamA:'HOU', teamB:'TEX', detail:'Globe Life · Weekend Series · Game 1', blurb:"Defending champions vs defending World Series winners. It's personal." },
+];
+
+/* ─── Sparkline generator ─── */
+function genSparkline(up, seed) {
+  let y = 18, pts = [], s = seed;
+  const rand = () => { s = (s * 1664525 + 1013904223) & 0xffffffff; return (s >>> 0) / 0xffffffff; };
+  for (let i = 0; i < 22; i++) {
+    y += (rand() - (up ? 0.42 : 0.58)) * 4.8;
+    y = Math.max(4, Math.min(32, y));
+    pts.push(`${i * 5.5},${y}`);
+  }
+  const color = up ? '#B2ED68' : '#B30F43';
+  return `<polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round" opacity="0.75"/>`;
+}
+
+/* ─── Render markets ─── */
+const grid = document.getElementById('markets-grid');
+MARKETS.forEach((m, i) => {
+  const d = m.up ? 'up' : 'dn';
+  const arrow = m.up ? '▲' : '▼';
+  grid.innerHTML += `
+    <div class="mcard">
+      <div class="mcard-accent ${d}"></div>
+      <div class="mcard-top">
+        <div class="mcard-abbrev ${d}">${m.abbrev}</div>
+        <div class="mcard-badge ${d}">${arrow} ${Math.abs(m.chg).toFixed(2)}%</div>
+      </div>
+      <div class="mcard-name">${m.name}</div>
+      <div class="mcard-price">$${m.price.toFixed(2)}</div>
+      <div class="mcard-vol">24h vol ${m.vol}</div>
+      <div class="sparkline">
+        <svg viewBox="0 0 120 36" width="100%" height="36">
+          ${genSparkline(m.up, i * 7919 + 1234)}
+        </svg>
+      </div>
+      <div class="mcard-footer">
+        <button class="tbtn tbtn-long">LONG</button>
+        <button class="tbtn tbtn-short">SHORT</button>
+      </div>
+    </div>`;
+});
+
+/* ─── Render matchups ─── */
+const mr = document.getElementById('matchup-row');
+MATCHUPS.forEach(m => {
+  mr.innerHTML += `
+    <div class="matchup-card">
+      <div class="matchup-header">${m.label}</div>
+      <div class="matchup-teams">
+        <span class="matchup-team-a">${m.teamA}</span>
+        <span class="matchup-vs">VS</span>
+        <span class="matchup-team-b">${m.teamB}</span>
+      </div>
+      <div class="matchup-meta">${m.detail}</div>
+      <p style="font-size:12px;color:rgba(255,255,255,0.5);line-height:1.55">${m.blurb}</p>
+      <button class="matchup-cta">TRADE THIS GAME →</button>
+    </div>`;
+});
+
+/* ─── Render ticker ─── */
+const tr = document.getElementById('ticker-track');
+const items = [...TICKER_DATA, ...TICKER_DATA].map(t => `
+  <span class="ticker-item">
+    <span class="t-team">${t.abbrev}</span>
+    <span class="t-price">${t.price}</span>
+    <span class="t-chg ${t.up ? 'up':'dn'}">${t.chg}</span>
+    <span class="t-sep">|</span>
+  </span>`).join('');
+tr.innerHTML = items + items;
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ──────────────────────────────
+   WEBGL — PARTICLE BASEBALL
+   ────────────────────────────── */
+const canvas = document.getElementById('hero-canvas');
+const renderer = new THREE.WebGLRenderer({
+  canvas, antialias: true, alpha: true, preserveDrawingBuffer: true
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+camera.position.z = 7.4;
+
+const N = 4200;
+const posA = new Float32Array(N * 3);
+const posB = new Float32Array(N * 3);
+const posC = new Float32Array(N * 3);
+const sizes = new Float32Array(N);
+const seeds = new Float32Array(N);
+
+/* Fibonacci sphere */
+const phi = Math.PI * (3 - Math.sqrt(5));
+for (let i = 0; i < N; i++) {
+  const t  = i / (N - 1);
+  const y  = 1 - t * 2;
+  const r  = Math.sqrt(1 - y * y);
+  const th = phi * i;
+  const R  = 1.6 + (Math.sin(i * 0.37) * 0.5 + 0.5) * 0.18 - 0.09;
+  posA[i*3]   = Math.cos(th) * r * R;
+  posA[i*3+1] = y * R;
+  posA[i*3+2] = Math.sin(th) * r * R;
+  sizes[i] = 0.5 + (Math.sin(i * 1.23) * 0.5 + 0.5) * 1.4;
+  seeds[i] = (Math.sin(i * 0.91) * 0.5 + 0.5);
+}
+
+/* Price line targets */
+const ROWS = 6, COLS = 30;
+let kB = 0, kC = 0;
+for (let j = 0; j < COLS; j++) {
+  const x = -0.7 + 5.4 * (j / (COLS - 1));
+  for (let r = 0; r < ROWS; r++) {
+    const jitter = (Math.sin(j * 7.3 + r * 3.1) * 0.5 + 0.5) * 0.1;
+    if (kB < N) {
+      const baseY = -0.2 + (j / (COLS - 1)) * 1.1;
+      posB[kB*3]   = x;
+      posB[kB*3+1] = baseY - 0.4 + r * 0.16 + jitter;
+      posB[kB*3+2] = (Math.sin(kB * 0.43) * 0.5 + 0.5 - 0.5) * 0.12;
+      kB++;
+    }
+    if (kC < N) {
+      const baseY = 0.6 - (j / (COLS - 1)) * 1.2;
+      posC[kC*3]   = x;
+      posC[kC*3+1] = baseY - 0.4 + r * 0.16 + jitter;
+      posC[kC*3+2] = (Math.sin(kC * 0.43) * 0.5 + 0.5 - 0.5) * 0.12;
+      kC++;
+    }
+  }
+}
+
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(posA.slice(), 3));
+geo.setAttribute('posA',     new THREE.BufferAttribute(posA, 3));
+geo.setAttribute('posB',     new THREE.BufferAttribute(posB, 3));
+geo.setAttribute('posC',     new THREE.BufferAttribute(posC, 3));
+geo.setAttribute('aSize',    new THREE.BufferAttribute(sizes, 1));
+geo.setAttribute('seed',     new THREE.BufferAttribute(seeds, 1));
+
+const cUp = new THREE.Color('#B2ED68');
+const cDn = new THREE.Color('#B30F43');
+
+const uniforms = {
+  uTime:     { value: 0 },
+  uProgress: { value: 0 },
+  uDir:      { value: 0 },
+  uPR:       { value: Math.min(window.devicePixelRatio, 2) },
+  cUp:       { value: cUp },
+  cDn:       { value: cDn },
+};
+
+const mat = new THREE.ShaderMaterial({
+  uniforms,
+  vertexShader: `
+    attribute vec3 posA, posB, posC;
+    attribute float aSize, seed;
+    uniform float uTime, uProgress, uDir, uPR;
+    uniform vec3 cUp, cDn;
+    varying vec3 vColor; varying float vTw, vT;
+    void main(){
+      float stag = fract(seed * 13.71) * 0.3;
+      float t = clamp((uProgress - stag) / 0.7, 0.0, 1.0);
+      t = t*t*(3.0 - 2.0*t);
+      vT = t;
+      float a = uTime * 0.14;
+      mat2 rot = mat2(cos(a), -sin(a), sin(a), cos(a));
+      vec3 pa = posA; pa.xz = rot * pa.xz;
+      pa += normalize(pa) * sin(uTime * 0.9 + seed * 40.0) * 0.022;
+      vec3 target = mix(posB, posC, uDir);
+      vec3 p = mix(pa, target, t);
+      p.y += sin(3.14159 * t) * normalize(pa).y * length(pa) * 0.45;
+      vColor = mix(cUp, cDn, uDir);
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      vTw = 0.72 + 0.45 * sin(uTime * 2.2 + seed * 97.0);
+      gl_PointSize = aSize * vTw * uPR * (10.5 / -mv.z) * (1.0 + vT * 0.4);
+      gl_Position = projectionMatrix * mv;
+    }
+  `,
+  fragmentShader: `
+    varying vec3 vColor; varying float vTw, vT;
+    void main(){
+      float d = length(gl_PointCoord - 0.5);
+      float alpha = pow(smoothstep(0.5, 0.0, d), 2.1);
+      gl_FragColor = vec4(vColor * (1.0 + vT * 0.55), alpha * vTw * (0.6 + vT * 0.85));
+    }
+  `,
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+});
+
+const points = new THREE.Points(geo, mat);
+scene.add(points);
+
+/* morph state */
+let pTarget = 0, pCurrent = 0, autoTimer = 0;
+const AUTO_INTERVAL = 6000;
+
+window.setDir = function(dir) {
+  uniforms.uDir.value = dir;
+  pTarget = 1; autoTimer = -1e9;
+  document.getElementById('btn-long').classList.toggle('active',  dir === 0);
+  document.getElementById('btn-short').classList.toggle('active', dir === 1);
+};
+
+function resize() {
+  const w = canvas.offsetWidth, h = canvas.offsetHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  uniforms.uPR.value = Math.min(window.devicePixelRatio, 2);
+  renderer.render(scene, camera);
+}
+window.addEventListener('resize', resize);
+resize();
+
+let last = performance.now();
+(function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+
+  uniforms.uTime.value += dt;
+
+  autoTimer += dt * 1000;
+  if (autoTimer > AUTO_INTERVAL) {
+    autoTimer = 0;
+    if (pTarget === 0) {
+      uniforms.uDir.value = Math.abs(Math.sin(now * 0.001)) > 0.5 ? 0 : 1;
+      pTarget = 1;
+    } else {
+      pTarget = 0;
+    }
+  }
+
+  pCurrent += (pTarget - pCurrent) * Math.min(1, dt * 2.2);
+  if (Math.abs(pCurrent - pTarget) < 0.001) pCurrent = pTarget;
+  uniforms.uProgress.value = pCurrent;
+
+  renderer.render(scene, camera);
+})(last);
+</script>
+</body>
+</html>

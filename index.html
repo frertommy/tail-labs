@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAIL.TRADE — Labs</title>
+<meta name="description" content="TAIL.TRADE design core — brand book, landing concepts, motion labs and panel motion proposals.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+  :root{ --bg:#0C0E12; --surface:#0F1419; --surface2:#1A1F26; --border:#2A3038; --text:#fff; --muted:#6B7280; --lime:#B2ED68; --crimson:#B30F43; --accent:#676FFF; --font:'Space Grotesk',sans-serif; --mono:'Space Mono',monospace; }
+  body{ background:var(--bg); color:var(--text); font-family:var(--font); overflow-x:hidden; }
+  a{ color:inherit; text-decoration:none; }
+  nav{ position:fixed; top:0; left:0; right:0; z-index:50; display:flex; align-items:center; justify-content:space-between; padding:0 32px; height:60px; background:rgba(12,14,18,.8); backdrop-filter:blur(14px); border-bottom:1px solid rgba(42,48,56,.5); }
+  .logo{ display:flex; align-items:center; gap:9px; font-family:var(--mono); font-size:13px; letter-spacing:.05em; }
+  .badge{ display:flex; align-items:center; gap:7px; font-family:var(--mono); font-size:11px; letter-spacing:.12em; color:var(--lime); }
+  .dot{ width:6px;height:6px;border-radius:50%; background:var(--lime); box-shadow:0 0 8px var(--lime); animation:p 2s ease-in-out infinite; } @keyframes p{0%,100%{opacity:1}50%{opacity:.35}}
+  .hero{ padding:130px 32px 30px; max-width:1180px; margin:0 auto; }
+  .eyebrow{ display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:11px; letter-spacing:.2em; color:var(--lime); margin-bottom:22px; }
+  h1{ font-family:var(--mono); font-weight:700; font-size:clamp(38px,6vw,76px); line-height:.98; letter-spacing:-.02em; text-transform:uppercase; }
+  h1 em{ font-style:normal; color:var(--lime); }
+  .sub{ font-size:16px; line-height:1.65; color:rgba(255,255,255,.6); max-width:600px; margin-top:20px; }
+  .sect{ max-width:1180px; margin:0 auto; padding:30px 32px; }
+  .sect-l{ font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--lime); display:flex; align-items:center; gap:14px; margin-bottom:20px; }
+  .sect-l .rule{ flex:1; height:1px; background:var(--border); }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; }
+  .card{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:22px; transition:border-color .2s, transform .2s, box-shadow .2s; position:relative; overflow:hidden; display:block; }
+  .card:hover{ border-color:rgba(178,237,104,.4); transform:translateY(-3px); box-shadow:0 12px 40px rgba(0,0,0,.4); }
+  .card .tag{ font-family:var(--mono); font-size:9px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); border:1px solid var(--border); padding:3px 8px; border-radius:4px; display:inline-block; }
+  .card h3{ font-family:var(--mono); font-size:16px; font-weight:700; text-transform:uppercase; margin:14px 0 8px; }
+  .card p{ font-size:12.5px; color:var(--muted); line-height:1.6; }
+  .card .go{ font-family:var(--mono); font-size:11px; color:var(--lime); margin-top:14px; display:inline-flex; align-items:center; gap:6px; }
+  .card .swatch{ position:absolute; top:0; left:0; right:0; height:3px; }
+  footer{ max-width:1180px; margin:30px auto 0; padding:30px 32px 60px; border-top:1px solid var(--border); font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:.08em; line-height:1.8; }
+  footer a{ color:var(--lime); }
+  @media(max-width:600px){ nav{padding:0 18px} .hero{padding:110px 20px 24px} .sect{padding:24px 20px} }
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2L14.09 8.26L20.78 9.27L16.07 13.86L17.18 20.52L12 17.77L6.82 20.52L7.93 13.86L3.22 9.27L9.91 8.26L12 2Z" fill="#fff"/></svg> TAIL.TRADE</div>
+  <div class="badge"><div class="dot"></div>LABS</div>
+</nav>
+
+<header class="hero">
+  <div class="eyebrow"><div class="dot" style="animation:none"></div>TAIL.TRADE · DESIGN CORE & MOTION</div>
+  <h1>THE FIRST PERP<br>FOR SPORTS.<br><em>IN MOTION.</em></h1>
+  <p class="sub">A living showcase of the TAIL.TRADE design system — the brand book, two landing concepts, three motion labs (60 animations), and motion proposals for the live trading and points screens. Everything below opens in your browser.</p>
+</header>
+
+<section class="sect">
+  <div class="sect-l">Brand<div class="rule"></div></div>
+  <div class="grid">
+    <a class="card" href="brandbook/"><div class="swatch" style="background:var(--lime)"></div><span class="tag">Reference</span><h3>Brand Book</h3><p>Logo, colour, type, voice, components, patterns, and a recipe for building new on-brand pages. The source of truth.</p><span class="go">Open →</span></a>
+  </div>
+</section>
+
+<section class="sect">
+  <div class="sect-l">Landing concepts<div class="rule"></div></div>
+  <div class="grid">
+    <a class="card" href="lab/webgl-landing/"><div class="swatch" style="background:var(--lime)"></div><span class="tag">WebGL · Three.js</span><h3>WebGL Landing</h3><p>“The ball is the market” — a particle football that morphs into a live price line. Click LONG / SHORT to move it.</p><span class="go">Open →</span></a>
+    <a class="card" href="lab/mlb-landing/"><div class="swatch" style="background:var(--lime)"></div><span class="tag">WebGL · cards</span><h3>MLB Landing</h3><p>“Every pitch has a price” — an invite page for trading baseball, with live team market cards and rivalries.</p><span class="go">Open →</span></a>
+  </div>
+</section>
+
+<section class="sect">
+  <div class="sect-l">Motion labs · 60 animations<div class="rule"></div></div>
+  <div class="grid">
+    <a class="card" href="lab/motion-lab/"><div class="swatch" style="background:var(--lime)"></div><span class="tag">20 components</span><h3>Motion Lab I</h3><p>Core micro-interactions: price-line draw, odometer, candles, orderbook, leverage gauge, radar, tilt card and more.</p><span class="go">Open →</span></a>
+    <a class="card" href="lab/motion-lab-2/"><div class="swatch" style="background:var(--accent)"></div><span class="tag">20 · platform-native</span><h3>Motion Lab II — 2026</h3><p>The frontier: liquid glass, WebGL mesh + aurora shaders, variable fonts, @property, linear() springs, dithering.</p><span class="go">Open →</span></a>
+    <a class="card" href="lab/motion-lab-3/"><div class="swatch" style="background:var(--crimson)"></div><span class="tag">20 · brand motion</span><h3>Motion Lab III — Brand</h3><p>Identity in motion from 2026 award sites: logo assembly, dot-matrix, chrome, cursor-tracking ball, sparkle burst.</p><span class="go">Open →</span></a>
+  </div>
+</section>
+
+<section class="sect">
+  <div class="sect-l">Motion proposals · now → proposed<div class="rule"></div></div>
+  <div class="grid">
+    <a class="card" href="lab/trading-motion/"><div class="swatch" style="background:var(--lime)"></div><span class="tag">20 · trading panel</span><h3>Trading Panel Motion</h3><p>A faithful recreation of the live /trade screen, then 20 before/after animation proposals for every key interaction.</p><span class="go">Open →</span></a>
+    <a class="card" href="lab/points-motion/"><div class="swatch" style="background:var(--lime)"></div><span class="tag">10 · points page</span><h3>Points Page Motion</h3><p>The Season 0 page recreated, then 10 before/after proposals — count-ups, rank-ups, leaderboard reshuffles, countdowns.</p><span class="go">Open →</span></a>
+  </div>
+</section>
+
+<footer>
+  TAIL.TRADE LABS · the first perp for sports · <a href="brandbook/">brand book</a> · design tokens in <a href="tokens/tail.css">/tokens</a><br>
+  Front-end motion concepts &amp; design system. Not affiliated with any league or club. © 2026 TAIL.TRADE.
+</footer>
+</body>
+</html>

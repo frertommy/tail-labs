@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAIL.TRADE — Trading Panel · Motion Proposals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+  @property --lvl{ syntax:'<number>'; inherits:false; initial-value:0; }
+  :root{
+    --bg:#0C0E12; --panel:#0F1419; --panel2:#12161c; --chip:#242629; --hover:#1A1F26;
+    --border:#2A3038; --text:#EEF1F6; --muted:#999DA3; --dim:#6B7280;
+    --green:#B2ED68; --green-dim:#5b7a34; --green-bg:rgba(178,237,104,.10);
+    --red:#B30F43; --red-bright:#e23a6d; --red-bg:rgba(179,15,67,.14);
+    --accent:#676FFF; --font:'Space Grotesk',sans-serif; --mono:'Space Mono',monospace;
+  }
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--bg); color:var(--text); font-family:var(--font); overflow-x:hidden; }
+  .mono{ font-family:var(--mono); }
+
+  /* NAV */
+  nav{ position:fixed; top:0; left:0; right:0; z-index:300; display:flex; align-items:center; justify-content:space-between;
+       padding:0 32px; height:60px; background:rgba(12,14,18,.85); backdrop-filter:blur(14px); border-bottom:1px solid rgba(42,48,56,.5); }
+  .nav-logo{ display:flex; align-items:center; gap:9px; font-family:var(--mono); font-size:13px; letter-spacing:.05em; color:#fff; text-decoration:none; }
+  .nav-links{ display:flex; gap:16px; align-items:center; }
+  .nav-links a{ font-family:var(--mono); font-size:11px; letter-spacing:.08em; color:var(--muted); text-decoration:none; }
+  .nav-links a:hover{ color:#fff; }
+  .nav-badge{ display:flex; align-items:center; gap:7px; font-family:var(--mono); font-size:11px; letter-spacing:.12em; color:var(--green); }
+  .pulse-dot{ width:6px;height:6px;border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); animation:dotpulse 2s ease-in-out infinite; }
+  @keyframes dotpulse{ 0%,100%{opacity:1} 50%{opacity:.35} }
+
+  /* HERO */
+  .hero{ padding:120px 32px 30px; max-width:1180px; }
+  .eyebrow{ display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:11px; letter-spacing:.2em; color:var(--green); margin-bottom:20px; }
+  .eyebrow-dot{ width:6px;height:6px;border-radius:50%; background:var(--green); }
+  h1{ font-family:var(--mono); font-weight:700; font-size:clamp(34px,5vw,60px); line-height:1.0; letter-spacing:-.02em; text-transform:uppercase; margin-bottom:20px; }
+  h1 em{ font-style:normal; color:var(--green); }
+  .hero p{ font-size:15.5px; line-height:1.65; color:rgba(255,255,255,.62); max-width:640px; }
+  .hero .keys{ display:flex; gap:22px; margin-top:22px; flex-wrap:wrap; font-family:var(--mono); font-size:11px; }
+  .hero .keys b{ color:var(--muted); font-weight:400; display:flex; align-items:center; gap:8px; }
+  .tag-now{ background:var(--chip); color:var(--muted); padding:3px 9px; border-radius:4px; font-weight:700; letter-spacing:.1em; }
+  .tag-prop{ background:var(--green-bg); color:var(--green); padding:3px 9px; border-radius:4px; font-weight:700; letter-spacing:.1em; border:1px solid rgba(178,237,104,.3); }
+
+  /* SECTION TITLES */
+  .band{ padding:48px 32px 10px; max-width:1320px; margin:0 auto; }
+  .band-label{ font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--green); display:flex; align-items:center; gap:14px; }
+  .band-label .rule{ flex:1; height:1px; background:var(--border); }
+
+  /* ── THE BOARD (faithful static recreation) ── */
+  .board-wrap{ max-width:1320px; margin:14px auto 0; padding:0 32px; }
+  .board{ border:1px solid var(--border); border-radius:10px; overflow:hidden; background:var(--bg); display:grid;
+          grid-template-columns:170px 1fr 230px 248px; grid-template-rows:auto 1fr auto; position:relative; font-size:11px; }
+  .board .b-cell{ border-right:1px solid var(--border); border-bottom:1px solid var(--border); }
+  /* ticker spans top across middle cols */
+  .b-ticker{ grid-column:2 / 5; display:flex; align-items:center; gap:0; padding:0; height:56px; border-bottom:1px solid var(--border); }
+  .b-markets{ grid-row:1 / 4; border-right:1px solid var(--border); }
+  .b-chart{ position:relative; }
+  .b-book{ position:relative; }
+  .b-panel{ grid-row:2 / 4; }
+  .b-positions{ grid-column:2 / 5; border-top:1px solid var(--border); }
+
+  /* market list */
+  .b-markets .m-head{ padding:10px 12px; border-bottom:1px solid var(--border); font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:.1em; display:flex; justify-content:space-between; }
+  .m-row{ display:flex; align-items:center; justify-content:space-between; padding:8px 12px; cursor:pointer; border-left:2px solid transparent; }
+  .m-row:hover{ background:var(--hover); }
+  .m-row.active{ background:var(--hover); border-left-color:var(--green); }
+  .m-row .mr-name{ display:flex; align-items:center; gap:8px; font-weight:600; font-size:11px; }
+  .m-logo{ width:16px; height:16px; border-radius:50%; background:linear-gradient(135deg,#2a3340,#171c22); display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:8px; color:var(--muted); }
+  .m-row .mr-px{ font-family:var(--mono); font-size:10px; color:var(--muted); }
+  .mr-px .up{ color:var(--green); } .mr-px .dn{ color:var(--red-bright); }
+
+  /* ticker */
+  .b-ticker .tk-pair{ display:flex; align-items:center; gap:9px; padding:0 16px; height:100%; border-right:1px solid var(--border); cursor:pointer; }
+  .tk-pair .tk-logo{ width:24px; height:24px; border-radius:50%; background:linear-gradient(135deg,#3a4150,#1a1f26); display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-weight:700; font-size:11px; color:#fff; }
+  .tk-pair .tk-name{ font-family:var(--mono); font-weight:700; font-size:14px; }
+  .tk-pair svg{ color:var(--muted); }
+  .tk-stat{ padding:0 18px; display:flex; flex-direction:column; gap:3px; justify-content:center; height:100%; }
+  .tk-stat .tk-l{ font-size:9px; color:var(--muted); letter-spacing:.04em; }
+  .tk-stat .tk-v{ font-family:var(--mono); font-size:12px; }
+
+  /* chart */
+  .b-chart .ch-bar{ display:flex; align-items:center; gap:6px; padding:8px 12px; border-bottom:1px solid var(--border); }
+  .ch-tf{ font-family:var(--mono); font-size:10px; color:var(--muted); padding:3px 8px; border-radius:4px; cursor:pointer; }
+  .ch-tf.active{ background:var(--chip); color:#fff; }
+  .ch-body{ position:relative; height:230px; padding:6px 0 0; }
+  .ch-body svg{ width:100%; height:100%; display:block; }
+
+  /* order book */
+  .b-book .ob-tabs{ display:flex; gap:14px; padding:9px 12px; border-bottom:1px solid var(--border); font-family:var(--mono); font-size:11px; }
+  .ob-tabs .t{ color:var(--muted); cursor:pointer; padding-bottom:2px; } .ob-tabs .t.active{ color:#fff; border-bottom:2px solid var(--green); }
+  .ob-cols{ display:flex; justify-content:space-between; padding:6px 12px; font-size:9px; color:var(--muted); }
+  .ob-row{ position:relative; display:flex; justify-content:space-between; padding:2.5px 12px; font-family:var(--mono); font-size:10px; z-index:1; }
+  .ob-row .obp{ position:relative; z-index:2; }
+  .ob-bar{ position:absolute; top:0; bottom:0; right:0; z-index:0; }
+  .ob-row.ask .obp{ color:var(--red-bright); } .ob-row.ask .ob-bar{ background:rgba(179,15,67,.22); }
+  .ob-row.bid .obp{ color:var(--green); } .ob-row.bid .ob-bar{ background:rgba(178,237,104,.14); }
+  .ob-row .obs{ color:#c4c9d0; position:relative; z-index:2; }
+  .ob-spread{ display:flex; justify-content:space-between; padding:5px 12px; font-family:var(--mono); font-size:10px; color:var(--muted); border-block:1px solid var(--border); }
+
+  /* trade panel */
+  .b-panel{ padding:12px; display:flex; flex-direction:column; gap:10px; }
+  .tp-top{ display:flex; gap:6px; }
+  .tp-chip{ flex:1; background:var(--chip); border-radius:6px; padding:8px; font-family:var(--mono); font-size:10px; color:var(--muted); text-align:center; letter-spacing:.05em; cursor:pointer; }
+  .tp-tabs{ display:flex; gap:16px; border-bottom:1px solid var(--border); position:relative; }
+  .tp-tab{ font-family:var(--mono); font-size:12px; color:var(--muted); padding:8px 0; cursor:pointer; }
+  .tp-tab.active{ color:#fff; }
+  .tp-avail{ display:flex; justify-content:space-between; font-size:11px; color:var(--muted); }
+  .tp-avail b{ font-family:var(--mono); color:#fff; font-weight:400; }
+  .tp-inp{ background:var(--panel); border:1px solid var(--border); border-radius:7px; padding:11px 12px; display:flex; justify-content:space-between; align-items:center; font-family:var(--mono); font-size:12px; color:var(--muted); }
+  .tp-pcts{ display:flex; gap:6px; }
+  .tp-pct{ flex:1; background:var(--chip); border-radius:5px; text-align:center; padding:6px 0; font-family:var(--mono); font-size:10px; color:var(--muted); cursor:pointer; }
+  .tp-stats{ display:flex; flex-direction:column; gap:6px; padding-top:8px; border-top:1px solid var(--border); font-size:11px; }
+  .tp-stat{ display:flex; justify-content:space-between; color:var(--muted); }
+  .tp-stat b{ font-family:var(--mono); color:#e7e9ee; font-weight:400; }
+  .tp-cta{ display:flex; gap:8px; }
+  .tp-buy,.tp-sell{ flex:1; border:none; border-radius:8px; padding:13px 0; font-family:var(--mono); font-weight:700; font-size:13px; letter-spacing:.04em; cursor:pointer; }
+  .tp-buy{ background:var(--green); color:#0C0E12; } .tp-sell{ background:var(--red); color:#fff; }
+
+  /* positions */
+  .b-positions .pos-tabs{ display:flex; gap:18px; padding:9px 14px; border-bottom:1px solid var(--border); font-family:var(--mono); font-size:11px; }
+  .pos-tabs .t{ color:var(--muted); cursor:pointer; } .pos-tabs .t.active{ color:#fff; }
+  .pos-tabhead,.pos-r{ display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr 1.1fr 1fr .8fr; gap:8px; padding:7px 14px; align-items:center; }
+  .pos-tabhead{ font-size:9px; color:var(--muted); letter-spacing:.05em; }
+  .pos-r{ font-family:var(--mono); font-size:10.5px; border-top:1px solid rgba(42,48,56,.5); }
+  .pos-r .side-l{ color:var(--green); } .pos-r .side-s{ color:var(--red-bright); }
+  .pos-r .pnl-up{ color:var(--green); } .pos-r .pnl-dn{ color:var(--red-bright); }
+
+  /* hotspots over board */
+  .hot{ position:absolute; width:24px; height:24px; border-radius:50%; background:rgba(178,237,104,.16); border:1.5px solid var(--green);
+        display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-weight:700; font-size:11px; color:var(--green);
+        cursor:pointer; z-index:20; text-decoration:none; box-shadow:0 0 0 0 rgba(178,237,104,.5); animation:hotpulse 2.6s ease-out infinite; }
+  .hot:hover{ background:var(--green); color:#0C0E12; }
+  @keyframes hotpulse{ 0%{ box-shadow:0 0 0 0 rgba(178,237,104,.5) } 70%{ box-shadow:0 0 0 10px rgba(178,237,104,0) } 100%{ box-shadow:0 0 0 0 rgba(178,237,104,0) } }
+  .board-hint{ text-align:center; font-family:var(--mono); font-size:11px; color:var(--muted); margin-top:14px; }
+  .board-hint b{ color:var(--green); }
+
+  /* ── ZOOM SECTIONS (NOW vs PROPOSED) ── */
+  .zoom{ max-width:1100px; margin:0 auto; padding:34px 32px; border-top:1px solid var(--border); }
+  .zoom:first-of-type{ border-top:none; }
+  .zoom-head{ display:flex; align-items:flex-start; gap:16px; margin-bottom:24px; }
+  .zoom-num{ font-family:var(--mono); font-weight:700; font-size:13px; color:#0C0E12; background:var(--green); width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .zoom-head h2{ font-family:var(--mono); font-size:16px; font-weight:700; text-transform:uppercase; letter-spacing:.02em; }
+  .zoom-head p{ font-size:13px; color:var(--muted); margin-top:5px; line-height:1.55; max-width:620px; }
+  .zoom-region{ margin-left:auto; font-family:var(--mono); font-size:9px; color:var(--muted); letter-spacing:.14em; border:1px solid var(--border); padding:4px 9px; border-radius:4px; white-space:nowrap; }
+
+  .ba{ display:grid; grid-template-columns:1fr 44px 1fr; align-items:stretch; gap:0; }
+  .ba-col{ background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:20px; position:relative; min-height:200px; display:flex; flex-direction:column; }
+  .ba-col.proposed{ border-color:rgba(178,237,104,.35); box-shadow:0 0 30px rgba(178,237,104,.05); }
+  .ba-tag{ position:absolute; top:12px; left:14px; font-family:var(--mono); font-size:9px; font-weight:700; letter-spacing:.16em; color:var(--muted); background:var(--chip); padding:3px 8px; border-radius:4px; }
+  .ba-tag.prop{ color:var(--green); background:var(--green-bg); border:1px solid rgba(178,237,104,.3); }
+  .ba-stage{ flex:1; display:flex; align-items:center; justify-content:center; padding-top:24px; }
+  .ba-arrow{ display:flex; align-items:center; justify-content:center; color:var(--dim); font-size:22px; }
+  .ba-note{ font-family:var(--mono); font-size:10px; color:var(--dim); margin-top:14px; text-align:center; line-height:1.5; }
+  .ba-col.proposed .ba-note{ color:var(--green); }
+  .replay{ position:absolute; top:11px; right:12px; font-family:var(--mono); font-size:9px; color:var(--muted); background:var(--chip); border:none; border-radius:4px; padding:4px 8px; cursor:pointer; letter-spacing:.08em; }
+  .replay:hover{ color:#fff; }
+  @media(max-width:760px){ .ba{ grid-template-columns:1fr; gap:14px; } .ba-arrow{ transform:rotate(90deg); height:20px; } .board{ font-size:9px; grid-template-columns:120px 1fr 150px 180px; } }
+
+  /* shared widget bits reused in demos */
+  .w-buy,.w-sell{ border:none; border-radius:8px; padding:14px 22px; font-family:var(--mono); font-weight:700; font-size:13px; letter-spacing:.04em; cursor:pointer; min-width:150px; position:relative; overflow:hidden; }
+  .w-buy{ background:var(--green); color:#0C0E12; } .w-sell{ background:var(--red); color:#fff; }
+  .spinner{ display:inline-block; width:13px; height:13px; border:2px solid rgba(0,0,0,.25); border-top-color:#0C0E12; border-radius:50%; animation:spin .6s linear infinite; vertical-align:-2px; margin-right:7px; }
+  @keyframes spin{ to{ transform:rotate(360deg) } }
+
+  /* slider */
+  .w-slider{ width:230px; }
+  .w-track{ height:6px; border-radius:6px; background:var(--chip); position:relative; margin:18px 0 10px; }
+  .w-fill{ position:absolute; left:0; top:0; bottom:0; border-radius:6px; background:var(--green); width:30%; }
+  .w-thumb{ position:absolute; top:50%; width:16px; height:16px; border-radius:50%; background:#fff; border:3px solid var(--green); transform:translate(-50%,-50%); left:30%; }
+  .w-lvl{ font-family:var(--mono); font-weight:700; font-size:22px; color:#fff; text-align:center; }
+  .w-amt{ font-family:var(--mono); font-size:13px; color:var(--muted); text-align:center; margin-top:4px; }
+  .w-amt b{ color:var(--green); font-weight:400; }
+
+  /* mini orderbook for demo */
+  .w-ob{ width:230px; font-family:var(--mono); font-size:10px; }
+  .w-ob .r{ position:relative; display:flex; justify-content:space-between; padding:2.5px 8px; z-index:1; }
+  .w-ob .r .p{ position:relative; z-index:2; } .w-ob .r .s{ position:relative; z-index:2; color:#c4c9d0; }
+  .w-ob .bar{ position:absolute; top:1px; bottom:1px; right:0; z-index:0; border-radius:2px; transition:width .5s cubic-bezier(.16,1,.3,1); }
+  .w-ob .ask .p{ color:var(--red-bright); } .w-ob .ask .bar{ background:rgba(179,15,67,.25); }
+  .w-ob .bid .p{ color:var(--green); } .w-ob .bid .bar{ background:rgba(178,237,104,.16); }
+  .w-ob .mid{ text-align:center; color:var(--muted); padding:4px 0; }
+
+  /* dropdown demo */
+  .w-sel{ position:relative; width:200px; }
+  .w-sel-btn{ display:flex; align-items:center; gap:8px; background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:9px 12px; cursor:pointer; }
+  .w-sel-btn .tk-logo{ width:20px;height:20px;border-radius:50%; background:linear-gradient(135deg,#3a4150,#1a1f26); display:flex;align-items:center;justify-content:center; font-family:var(--mono); font-weight:700; font-size:10px; }
+  .w-sel-btn .nm{ font-family:var(--mono); font-weight:700; font-size:13px; }
+  .w-sel-btn .cv{ margin-left:auto; transition:transform .35s cubic-bezier(.16,1,.3,1); color:var(--muted); }
+  .w-sel-menu{ position:absolute; top:46px; left:0; right:0; background:var(--panel2); border:1px solid var(--border); border-radius:8px; padding:5px; z-index:10; box-shadow:0 12px 30px rgba(0,0,0,.5); }
+  .w-sel-item{ display:flex; justify-content:space-between; padding:7px 9px; border-radius:5px; font-family:var(--mono); font-size:11px; }
+  .w-sel-item:hover{ background:var(--hover); }
+  .w-sel-item .up{ color:var(--green); } .w-sel-item .dn{ color:var(--red-bright); }
+
+  /* tabs demo */
+  .w-tabs{ display:flex; gap:20px; position:relative; border-bottom:1px solid var(--border); padding-bottom:0; }
+  .w-tab{ font-family:var(--mono); font-size:13px; color:var(--muted); padding:9px 2px; cursor:pointer; }
+  .w-tab.active{ color:#fff; }
+  .w-underline{ position:absolute; bottom:-1px; height:2px; background:var(--green); border-radius:2px; }
+
+  /* checkbox demo */
+  .w-check{ display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:12px; color:var(--muted); cursor:pointer; margin:8px 0; }
+  .w-box{ width:18px; height:18px; border-radius:4px; border:1.5px solid var(--border); display:flex; align-items:center; justify-content:center; }
+  .w-box svg{ width:12px; height:12px; }
+  .w-check.on .w-box{ border-color:var(--green); background:var(--green-bg); }
+  .w-check.on{ color:var(--text); }
+
+  /* ticker value demo */
+  .w-tk{ display:flex; gap:26px; }
+  .w-tk .c{ display:flex; flex-direction:column; gap:4px; }
+  .w-tk .l{ font-size:10px; color:var(--muted); }
+  .w-tk .v{ font-family:var(--mono); font-size:18px; padding:2px 6px; border-radius:5px; }
+
+  /* equity bar demo */
+  .w-eq{ width:240px; }
+  .w-eq .hd{ display:flex; justify-content:space-between; font-family:var(--mono); font-size:11px; margin-bottom:8px; }
+  .w-eq .hd .pc{ color:var(--green); }
+  .w-eq .bar{ height:8px; border-radius:8px; background:var(--chip); overflow:hidden; }
+  .w-eq .barfill{ height:100%; border-radius:8px; background:linear-gradient(90deg,var(--green-dim),var(--green)); width:0%; }
+  .w-eq .sub{ font-family:var(--mono); font-size:10px; color:var(--muted); margin-top:8px; }
+
+  /* toast + position insert demo */
+  .w-feed{ width:280px; position:relative; height:150px; }
+  .w-toast{ position:absolute; top:0; right:0; left:0; background:var(--panel2); border:1px solid var(--border); border-left:3px solid var(--green); border-radius:8px; padding:10px 12px; display:flex; gap:10px; align-items:center; }
+  .w-toast .ic{ width:24px;height:24px;border-radius:50%; background:var(--green-bg); display:flex;align-items:center;justify-content:center; color:var(--green); flex-shrink:0; }
+  .w-toast .tt{ font-family:var(--mono); font-size:11px; } .w-toast .ts{ font-size:10px; color:var(--muted); margin-top:2px; }
+  .w-postable{ position:absolute; bottom:0; left:0; right:0; }
+  .w-poshead{ display:grid; grid-template-columns:1.3fr 1fr 1fr; font-size:9px; color:var(--muted); padding:4px 8px; }
+  .w-posrow{ display:grid; grid-template-columns:1.3fr 1fr 1fr; font-family:var(--mono); font-size:10px; padding:7px 8px; border-top:1px solid var(--border); align-items:center; }
+
+  /* ════ SET 2 WIDGETS ════ */
+  /* 11 liq risk */
+  .w2-risk{ width:250px; font-family:var(--mono); }
+  .w2-risk .row{ display:flex; justify-content:space-between; font-size:11px; margin-bottom:6px; color:var(--muted); }
+  .w2-risk .row b{ color:#fff; font-weight:400; }
+  .w2-risk .liq{ font-weight:700; display:inline-block; }
+  .w2-meter{ height:9px; border-radius:9px; background:var(--chip); position:relative; margin:14px 0 6px; }
+  .w2-meter .fill{ position:absolute; left:0; top:0; bottom:0; border-radius:9px; background:var(--green); width:20%; }
+  .w2-meter .mk{ position:absolute; top:-3px; bottom:-3px; right:6%; width:2px; background:#fff; }
+  .w2-risk .cap{ font-size:9px; color:var(--muted); display:flex; justify-content:space-between; }
+  /* 12 close row */
+  .w2-posrow{ width:300px; display:grid; grid-template-columns:1.5fr 1fr 1fr 24px; gap:8px; align-items:center; font-family:var(--mono); font-size:11px; padding:13px 12px; border:1px solid var(--border); border-radius:8px; background:var(--panel2); }
+  .w2-posrow .x{ cursor:pointer; color:var(--muted); text-align:right; }
+  .w2-posrow .x:hover{ color:var(--red-bright); }
+  /* 13 size % */
+  .w2-sz{ width:250px; }
+  .w2-pcts{ display:flex; gap:6px; }
+  .w2-pct{ flex:1; background:var(--chip); border-radius:6px; text-align:center; padding:9px 0; font-family:var(--mono); font-size:11px; color:var(--muted); cursor:pointer; position:relative; overflow:hidden; }
+  .w2-pct.on{ background:var(--green-bg); color:var(--green); box-shadow:inset 0 0 0 1px rgba(178,237,104,.4); }
+  .w2-amt{ font-family:var(--mono); text-align:center; margin:16px 0 8px; font-size:21px; }
+  .w2-track{ height:6px; border-radius:6px; background:var(--chip); position:relative; }
+  .w2-track .f{ position:absolute; left:0;top:0;bottom:0; border-radius:6px; background:var(--green); width:25%; }
+  /* 14 chart */
+  .w2-chart{ width:280px; }
+  .w2-tfs{ display:flex; gap:4px; position:relative; margin-bottom:12px; width:fit-content; }
+  .w2-tf{ font-family:var(--mono); font-size:10px; color:var(--muted); padding:6px 11px; border-radius:5px; cursor:pointer; position:relative; z-index:2; }
+  .w2-tf.on{ color:#0C0E12; }
+  .w2-tfpill{ position:absolute; border-radius:5px; background:var(--green); z-index:1; left:0; top:0; }
+  .w2-chart svg{ width:100%; height:96px; display:block; }
+  /* 15 trades tape */
+  .w2-tape{ width:240px; font-family:var(--mono); font-size:10.5px; }
+  .w2-tape .h{ display:flex; justify-content:space-between; color:var(--muted); font-size:9px; padding:0 6px 7px; }
+  .w2-tape .body{ overflow:hidden; }
+  .w2-tape .tr{ display:flex; justify-content:space-between; padding:3.5px 6px; }
+  .w2-tape .tr .buy{ color:var(--green); } .w2-tape .tr .sell{ color:var(--red-bright); }
+  .w2-tape .tr .tm{ color:var(--muted); }
+  /* 16 funding ring */
+  .w2-fund{ display:flex; align-items:center; gap:18px; }
+  .w2-ring{ width:66px; height:66px; border-radius:50%; display:flex; align-items:center; justify-content:center; position:relative; background:var(--chip); }
+  .w2-ring::after{ content:''; position:absolute; inset:7px; border-radius:50%; background:var(--panel); }
+  .w2-ring .cd{ position:relative; z-index:2; font-family:var(--mono); font-size:13px; }
+  .w2-fund .info .l{ font-size:10px; color:var(--muted); } .w2-fund .info .v{ font-family:var(--mono); font-size:16px; color:var(--green); margin-top:2px; }
+  /* 17 segmented */
+  .w2-seg{ display:inline-flex; background:var(--chip); border-radius:9px; padding:4px; position:relative; }
+  .w2-seg .opt{ font-family:var(--mono); font-size:12px; padding:9px 20px; cursor:pointer; position:relative; z-index:2; color:var(--muted); }
+  .w2-seg .opt.on{ color:#0C0E12; }
+  .w2-seg .pill{ position:absolute; top:4px; bottom:4px; border-radius:6px; background:var(--green); z-index:1; left:4px; }
+  .w2-segsub{ font-family:var(--mono); font-size:10px; color:var(--muted); margin-top:14px; text-align:center; }
+  /* 18 connect */
+  .w2-connect{ background:var(--green); color:#0C0E12; border:none; border-radius:8px; font-family:var(--mono); font-weight:700; font-size:12px; letter-spacing:.06em; padding:13px 22px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; }
+  .w2-connected{ display:inline-flex; align-items:center; gap:9px; background:var(--panel2); border:1px solid var(--border); border-radius:8px; padding:9px 13px; font-family:var(--mono); font-size:12px; }
+  .w2-av{ width:20px; height:20px; border-radius:50%; background:conic-gradient(from 0deg,var(--green),var(--accent),var(--red),var(--green)); }
+  .w2-gd{ width:6px;height:6px;border-radius:50%; background:var(--green); box-shadow:0 0 6px var(--green); }
+  /* 19 skeleton */
+  .w2-mk{ width:240px; }
+  .w2-mk .hd{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .w2-mk .logo{ width:30px;height:30px;border-radius:50%; background:linear-gradient(135deg,#3a4150,#1a1f26); display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700; }
+  .w2-mk .nm{ font-family:var(--mono); font-weight:700; font-size:16px; } .w2-mk .px{ font-family:var(--mono); font-size:12px; color:var(--green); margin-top:2px; }
+  .w2-sk{ height:12px; border-radius:4px; background:linear-gradient(100deg,var(--chip) 30%,#2c333d 50%,var(--chip) 70%); background-size:200% 100%; animation:shim 1.3s linear infinite; margin:9px 0; }
+  @keyframes shim{ to{ background-position:-200% 0 } }
+  /* 20 slippage */
+  .w2-slip{ width:250px; font-family:var(--mono); }
+  .w2-slip .val{ font-size:25px; font-weight:700; text-align:center; margin-bottom:3px; }
+  .w2-slip .lab{ font-size:10px; color:var(--muted); text-align:center; margin-bottom:16px; }
+  .w2-slip .track{ height:6px; border-radius:6px; background:var(--chip); position:relative; }
+  .w2-slip .f{ position:absolute; left:0;top:0;bottom:0;border-radius:6px; background:var(--green); width:5%; }
+  .w2-slip .th{ position:absolute; top:50%; left:5%; width:15px;height:15px;border-radius:50%; background:#fff; border:3px solid var(--green); transform:translate(-50%,-50%); }
+  .w2-warn{ font-size:10px; text-align:center; margin-top:12px; height:13px; color:var(--red-bright); }
+
+  footer{ padding:50px 32px; text-align:center; border-top:1px solid var(--border); margin-top:30px; }
+  footer .fl{ font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:.1em; }
+  footer .fl a{ color:var(--green); text-decoration:none; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="../motion-lab/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2L14.09 8.26L20.78 9.27L16.07 13.86L17.18 20.52L12 17.77L6.82 20.52L7.93 13.86L3.22 9.27L9.91 8.26L12 2Z" fill="#fff"/></svg> TAIL.TRADE</a>
+  <div class="nav-links">
+    <a href="../motion-lab/">LAB I</a><a href="../motion-lab-2/">LAB II</a>
+    <div class="nav-badge"><div class="pulse-dot"></div>TRADING MOTION</div>
+  </div>
+  <button class="nav-cta" style="background:var(--green);color:#0C0E12;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.1em;padding:9px 18px;border:none;cursor:pointer">LAUNCH APP →</button>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow"><div class="eyebrow-dot"></div>TRADING PANEL · MOTION PROPOSALS</div>
+  <h1>HERE'S HOW IT FEELS NOW.<br><em>HERE'S HOW IT COULD FEEL.</em></h1>
+  <p>The trading screen works — but almost nothing moves. Below is the real panel, then twenty zoom-ins on the moments that matter: placing an order, sizing with leverage, switching tabs, watching the book, and the risk signals a leveraged product lives and dies on. Each shows the current behaviour next to a proposed animation you could ship.</p>
+  <div class="keys">
+    <b><span class="tag-now">NOW</span> current build — mostly instant, static</b>
+    <b><span class="tag-prop">PROPOSED</span> the animation we'd add</b>
+  </div>
+</section>
+
+<!-- ════ THE BOARD ════ -->
+<div class="band"><div class="band-label">THE TRADING SCREEN<div class="rule"></div>TAP A HOTSPOT TO JUMP</div></div>
+<div class="board-wrap">
+  <div class="board" id="board">
+    <!-- ticker -->
+    <div class="b-ticker">
+      <div class="tk-pair"><div class="tk-logo">A</div><div class="tk-name">ARSENAL</div>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+      <div class="tk-stat"><span class="tk-l">Price (USDC)</span><span class="tk-v">34.52</span></div>
+      <div class="tk-stat"><span class="tk-l">24H Change</span><span class="tk-v up" style="color:var(--green)">+2.35%</span></div>
+      <div class="tk-stat"><span class="tk-l">24H Volume</span><span class="tk-v">43,929,641 USDC</span></div>
+      <div class="tk-stat"><span class="tk-l">Market Cap</span><span class="tk-v">8,986,278,508</span></div>
+      <div class="tk-stat"><span class="tk-l">Contract</span><span class="tk-v" style="color:var(--muted)">0x0000…0000 ↗</span></div>
+    </div>
+
+    <!-- markets -->
+    <div class="b-cell b-markets">
+      <div class="m-head"><span>MARKETS</span><span>24H</span></div>
+      <div id="mlist"></div>
+    </div>
+
+    <!-- chart -->
+    <div class="b-cell b-chart">
+      <div class="ch-bar">
+        <span class="ch-tf">1m</span><span class="ch-tf">5m</span><span class="ch-tf active">15m</span><span class="ch-tf">1h</span>
+        <span style="margin-left:auto;color:var(--muted);font-family:var(--mono);font-size:10px">ARSENAL · 34.52 ▲</span>
+      </div>
+      <div class="ch-body"><svg id="chartsvg" viewBox="0 0 600 230" preserveAspectRatio="none"></svg></div>
+    </div>
+
+    <!-- order book -->
+    <div class="b-cell b-book">
+      <div class="ob-tabs"><span class="t active">Order book</span><span class="t">Trades</span></div>
+      <div class="ob-cols"><span>Price (USD)</span><span>Size (USDC)</span></div>
+      <div id="obAsks"></div>
+      <div class="ob-spread"><span>Spread</span><span>0.004</span></div>
+      <div id="obBids"></div>
+    </div>
+
+    <!-- trade panel -->
+    <div class="b-cell b-panel">
+      <div class="tp-top"><div class="tp-chip">CROSS</div><div class="tp-chip">LEVERAGE: 5×</div></div>
+      <div class="tp-tabs"><span class="tp-tab active">Market</span><span class="tp-tab">Limit</span><span class="tp-tab">Scale</span></div>
+      <div class="tp-avail"><span>Available to trade</span><b>$10,500.00</b></div>
+      <div class="tp-inp"><span>Amount</span><span>USDC ▾</span></div>
+      <div class="tp-pcts"><span class="tp-pct">25%</span><span class="tp-pct">50%</span><span class="tp-pct">75%</span><span class="tp-pct">100%</span></div>
+      <div class="tp-stats">
+        <div class="tp-stat"><span>Order Value</span><b>$1,000.00</b></div>
+        <div class="tp-stat"><span>Fee Rate</span><b>0.038% / 0.018%</b></div>
+        <div class="tp-stat"><span>Slippage</span><b style="color:var(--green)">Est 0% / Max 8.00%</b></div>
+      </div>
+      <div class="tp-cta"><button class="tp-buy">BUY / LONG</button><button class="tp-sell">SELL / SHORT</button></div>
+    </div>
+
+    <!-- positions -->
+    <div class="b-cell b-positions">
+      <div class="pos-tabs"><span class="t active">Positions</span><span class="t">Open Orders</span><span class="t">Order History</span><span class="t">Trade History</span><span class="t">Balances</span></div>
+      <div class="pos-tabhead"><span>Market</span><span>Size</span><span>Entry</span><span>Mark</span><span>PnL (ROE)</span><span>Liq. Price</span><span>Close</span></div>
+      <div class="pos-r"><span class="side-l">Arsenal · LONG 5×</span><span>1,000</span><span>32.10</span><span>34.52</span><span class="pnl-up">+$1,240 (+24.2%)</span><span>26.80</span><span style="color:var(--muted)">✕</span></div>
+      <div class="pos-r"><span class="side-s">PSG · SHORT 10×</span><span>600</span><span>41.20</span><span>42.05</span><span class="pnl-dn">−$320 (−12.4%)</span><span>45.90</span><span style="color:var(--muted)">✕</span></div>
+    </div>
+
+    <!-- hotspots -->
+    <a class="hot" href="#z1"  style="left:calc(100% - 200px); top:300px">1</a>
+    <a class="hot" href="#z2"  style="left:calc(100% - 150px); top:420px">2</a>
+    <a class="hot" href="#z3"  style="left:calc(100% - 360px); top:240px">3</a>
+    <a class="hot" href="#z4"  style="left:200px; top:30px">4</a>
+    <a class="hot" href="#z5"  style="left:calc(100% - 200px); top:100px">5</a>
+    <a class="hot" href="#z6"  style="left:300px; top:calc(100% - 70px)">6</a>
+    <a class="hot" href="#z7"  style="left:480px; top:24px">7</a>
+    <a class="hot" href="#z8"  style="left:calc(100% - 230px); top:250px">8</a>
+    <a class="hot" href="#z10" style="left:calc(100% - 235px); top:160px">9</a>
+    <a class="hot" href="#z13" style="left:calc(100% - 530px); top:300px">13</a>
+    <a class="hot" href="#z14" style="left:50%; top:300px">14</a>
+    <a class="hot" href="#z15" style="left:calc(100% - 130px); top:96px">15</a>
+    <a class="hot" href="#z11" style="left:calc(100% - 430px); top:calc(100% - 70px)">11</a>
+    <a class="hot" href="#z12" style="left:calc(100% - 60px); top:calc(100% - 70px)">12</a>
+  </div>
+  <div class="board-hint">Faithful recreation of the live <b>/trade</b> screen · numbered dots mark the interactions explored below ↓</div>
+</div>
+
+<div class="band"><div class="band-label">TEN MOMENTS · NOW → PROPOSED<div class="rule"></div></div></div>
+
+<!-- ════ ZOOM 01 — BUY BUTTON ════ -->
+<section class="zoom" id="z1">
+  <div class="zoom-head"><span class="zoom-num">01</span>
+    <div><h2>Placing an order · BUY / LONG</h2><p>The single most important click on the screen. Right now it just changes colour. Give it a real lifecycle — press, confirm, fill — so the trader feels the order land.</p></div>
+    <span class="zoom-region">TRADE PANEL</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span>
+      <div class="ba-stage"><button class="w-buy" id="buyNow">BUY / LONG</button></div>
+      <div class="ba-note">instant colour swap · no confirmation</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><button class="replay" data-replay="buyProp">▶ REPLAY</button>
+      <div class="ba-stage"><button class="w-buy" id="buyProp">BUY / LONG</button></div>
+      <div class="ba-note">press 0.97 → spinner “PLACING…” → fill sweep + “FILLED ✓” · ~900ms</div></div>
+  </div>
+</section>
+
+<!-- ════ ZOOM 02 — LEVERAGE SLIDER ════ -->
+<section class="zoom" id="z2">
+  <div class="zoom-head"><span class="zoom-num">02</span>
+    <div><h2>Sizing up · leverage &amp; amount</h2><p>Dragging leverage should feel elastic, and the numbers it drives should roll, not jump. The whole sizing loop becomes legible.</p></div>
+    <span class="zoom-region">TRADE PANEL</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span>
+      <div class="ba-stage"><div class="w-slider">
+        <div class="w-lvl" id="lvlNow">5×</div>
+        <div class="w-track"><div class="w-fill" id="fillNow"></div><div class="w-thumb" id="thumbNow"></div></div>
+        <div class="w-amt">amount <b id="amtNow">$1,000</b></div></div></div>
+      <div class="ba-note">value snaps instantly on drag</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span>
+      <div class="ba-stage"><div class="w-slider">
+        <div class="w-lvl" id="lvlProp">5×</div>
+        <div class="w-track"><div class="w-fill" id="fillProp"></div><div class="w-thumb" id="thumbProp"></div></div>
+        <div class="w-amt">amount <b id="amtProp">$1,000</b></div></div></div>
+      <div class="ba-note">thumb springs · amount odometer-rolls · track intensifies</div></div>
+  </div>
+</section>
+
+<!-- ════ ZOOM 03 — ORDER BOOK ════ -->
+<section class="zoom" id="z3">
+  <div class="zoom-head"><span class="zoom-num">03</span>
+    <div><h2>Reading the book · live depth</h2><p>A static ladder hides the action. Animate the depth bars, flash levels as trades print, and slide new rows in — the book starts to breathe.</p></div>
+    <span class="zoom-region">ORDER BOOK</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span>
+      <div class="ba-stage"><div class="w-ob" id="obNow"></div></div>
+      <div class="ba-note">rows repaint instantly · no sense of flow</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span>
+      <div class="ba-stage"><div class="w-ob" id="obProp"></div></div>
+      <div class="ba-note">depth tweens · price-cross flash · rows fade in</div></div>
+  </div>
+</section>
+
+<!-- ════ ZOOM 04 — MARKET SELECTOR ════ -->
+<section class="zoom" id="z4">
+  <div class="zoom-head"><span class="zoom-num">04</span>
+    <div><h2>Switching markets · the selector</h2><p>The dropdown pops in hard. Rotate the chevron, ease the panel open, and stagger the rows so changing teams feels considered.</p></div>
+    <span class="zoom-region">PRICE TICKER</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span>
+      <div class="ba-stage"><div class="w-sel" id="selNow"></div></div>
+      <div class="ba-note">menu appears/disappears instantly</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span>
+      <div class="ba-stage"><div class="w-sel" id="selProp"></div></div>
+      <div class="ba-note">chevron spin · slide-down · 35ms stagger</div></div>
+  </div>
+</section>
+
+<!-- ════ ZOOM 05 — ORDER TYPE TABS ════ -->
+<section class="zoom" id="z5">
+  <div class="zoom-head"><span class="zoom-num">05</span>
+    <div><h2>Order type · Market / Limit / Scale</h2><p>Tabs flip text weight with no continuity. A spring underline that travels between them ties the choices together.</p></div>
+    <span class="zoom-region">TRADE PANEL</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span>
+      <div class="ba-stage"><div class="w-tabs" id="tabsNow"><span class="w-tab active">Market</span><span class="w-tab">Limit</span><span class="w-tab">Scale</span><span class="w-underline" id="ulNow" style="display:none"></span></div></div>
+      <div class="ba-note">bold text snaps · underline jumps</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span>
+      <div class="ba-stage"><div class="w-tabs" id="tabsProp"><span class="w-tab active">Market</span><span class="w-tab">Limit</span><span class="w-tab">Scale</span><span class="w-underline" id="ulProp"></span></div></div>
+      <div class="ba-note">spring underline travels · damping 30 / stiffness 400</div></div>
+  </div>
+</section>
+
+<!-- ════ ZOOM 06 — POSITIONS TABS + PNL ════ -->
+<section class="zoom" id="z6">
+  <div class="zoom-head"><span class="zoom-num">06</span>
+    <div><h2>Positions · tabs &amp; live PnL</h2><p>Switching tabs and seeing PnL should feel alive — cross-fade the panels and count the PnL up in green or red.</p></div>
+    <span class="zoom-region">POSITIONS</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span>
+      <div class="ba-stage" style="flex-direction:column;gap:14px;align-items:stretch;width:100%">
+        <div class="w-tabs" id="ptabNow"><span class="w-tab active">Positions</span><span class="w-tab">Orders</span><span class="w-tab">History</span></div>
+        <div style="font-family:var(--mono);font-size:24px;color:var(--green)" id="pnlNow">+$1,240</div></div>
+      <div class="ba-note">PnL fixed · tab content swaps hard</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span>
+      <div class="ba-stage" style="flex-direction:column;gap:14px;align-items:stretch;width:100%">
+        <div class="w-tabs" id="ptabProp"><span class="w-tab active">Positions</span><span class="w-tab">Orders</span><span class="w-tab">History</span><span class="w-underline" id="ulP6"></span></div>
+        <div style="font-family:var(--mono);font-size:24px" id="pnlProp">+$1,240</div></div>
+      <div class="ba-note">spring underline · PnL counts up</div></div>
+  </div>
+</section>
+
+<!-- ════ ZOOM 07 — PRICE TICKER UPDATE ════ -->
+<section class="zoom" id="z7">
+  <div class="zoom-head"><span class="zoom-num">07</span>
+    <div><h2>Live prices · the ticker</h2><p>Numbers blink to new values with no signal of direction. Flash the cell, roll the digits, swap the trend arrow — every tick reads at a glance.</p></div>
+    <span class="zoom-region">PRICE TICKER</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span>
+      <div class="ba-stage"><div class="w-tk"><div class="c"><span class="l">Price</span><span class="v" id="pxNow">34.52</span></div><div class="c"><span class="l">24H</span><span class="v" id="chNow" style="color:var(--green)">+2.35%</span></div></div></div>
+      <div class="ba-note">value replaced instantly</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span>
+      <div class="ba-stage"><div class="w-tk"><div class="c"><span class="l">Price</span><span class="v" id="pxProp">34.52</span></div><div class="c"><span class="l">24H</span><span class="v" id="chProp" style="color:var(--green)">+2.35%</span></div></div></div>
+      <div class="ba-note">directional flash · digit roll · arrow nudge</div></div>
+  </div>
+</section>
+
+<!-- ════ ZOOM 08 — CHECKBOXES ════ -->
+<section class="zoom" id="z8">
+  <div class="zoom-head"><span class="zoom-num">08</span>
+    <div><h2>Toggles · post-only &amp; reduce-only</h2><p>A tiny moment, but worth polish — pop the box and draw the checkmark so the toggle registers.</p></div>
+    <span class="zoom-region">TRADE PANEL</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span>
+      <div class="ba-stage"><div><label class="w-check" id="ckNow1"><span class="w-box"></span>Post-only</label><label class="w-check" id="ckNow2"><span class="w-box"></span>Reduce-only</label></div></div>
+      <div class="ba-note">instant fill, no feedback</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span>
+      <div class="ba-stage"><div><label class="w-check" id="ckProp1"><span class="w-box"></span>Post-only</label><label class="w-check" id="ckProp2"><span class="w-box"></span>Reduce-only</label></div></div>
+      <div class="ba-note">box pops 0.8→1.1→1 · checkmark draws</div></div>
+  </div>
+</section>
+
+<!-- ════ ZOOM 09 — ORDER FILLED FEEDBACK ════ -->
+<section class="zoom" id="z9">
+  <div class="zoom-head"><span class="zoom-num">09</span>
+    <div><h2>Confirmation · order filled</h2><p>After a fill, nothing tells you it worked. A toast and a new position row sliding into the table closes the loop with confidence.</p></div>
+    <span class="zoom-region">GLOBAL · POSITIONS</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span>
+      <div class="ba-stage" style="width:100%"><div style="width:280px;font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center">row appears silently<br>on next refresh</div></div>
+      <div class="ba-note">no toast · no entry motion</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><button class="replay" data-replay="feedProp">▶ REPLAY</button>
+      <div class="ba-stage" style="width:100%"><div class="w-feed" id="feedProp"></div></div>
+      <div class="ba-note">toast slides in · position row drops in with flash</div></div>
+  </div>
+</section>
+
+<!-- ════ ZOOM 10 — EQUITY BAR ════ -->
+<section class="zoom" id="z10">
+  <div class="zoom-head"><span class="zoom-num">10</span>
+    <div><h2>Buying power · available to trade</h2><p>The equity bar already moves — pair it with a counting percentage and a soft pulse so the trader sees their headroom shift.</p></div>
+    <span class="zoom-region">TRADE PANEL</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span>
+      <div class="ba-stage"><div class="w-eq"><div class="hd"><span>Available to trade</span><span class="pc" id="eqpcNow">45%</span></div><div class="bar"><div class="barfill" id="eqNow" style="width:45%"></div></div><div class="sub">Buying power <b id="bpNow" style="color:#fff;font-weight:400">$23,625</b> at 5×</div></div></div>
+      <div class="ba-note">number jumps to new value</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span>
+      <div class="ba-stage"><div class="w-eq"><div class="hd"><span>Available to trade</span><span class="pc" id="eqpcProp">45%</span></div><div class="bar"><div class="barfill" id="eqProp" style="width:45%"></div></div><div class="sub">Buying power <b id="bpProp" style="color:#fff;font-weight:400">$23,625</b> at 5×</div></div></div>
+      <div class="ba-note">bar eases · % counts · buying power rolls</div></div>
+  </div>
+</section>
+
+<div class="band"><div class="band-label">TEN MORE · GOING DEEPER<div class="rule"></div>RISK · LIFECYCLE · FEEL</div></div>
+
+<!-- ════ 11 LIQUIDATION RISK ════ -->
+<section class="zoom" id="z11">
+  <div class="zoom-head"><span class="zoom-num">11</span>
+    <div><h2>Risk · liquidation proximity</h2><p>On a leveraged book this is the number that matters most. As leverage climbs, animate the liquidation price toward the mark and escalate the colour — the trader <em>feels</em> the danger before they confirm, not after.</p></div>
+    <span class="zoom-region">TRADE PANEL · RISK</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span><div class="ba-stage"><div id="liqNow"></div></div><div class="ba-note">liq price updates as plain text · no warning</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><div class="ba-stage"><div id="liqProp"></div></div><div class="ba-note">meter fills · liq pulses · green → amber → red</div></div>
+  </div>
+</section>
+
+<!-- ════ 12 CLOSE POSITION ════ -->
+<section class="zoom" id="z12">
+  <div class="zoom-head"><span class="zoom-num">12</span>
+    <div><h2>Closing out · position exit</h2><p>Hitting close shouldn't just delete a row. Flash the realised PnL, then collapse and slide the row away so the exit is acknowledged.</p></div>
+    <span class="zoom-region">POSITIONS</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span><div class="ba-stage" style="width:100%"><div id="clNow" style="width:300px"></div></div><div class="ba-note">row vanishes instantly</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><div class="ba-stage" style="width:100%"><div id="clProp" style="width:300px"></div></div><div class="ba-note">PnL flash → height collapse → slide out</div></div>
+  </div>
+</section>
+
+<!-- ════ 13 SIZE % BUTTONS ════ -->
+<section class="zoom" id="z13">
+  <div class="zoom-head"><span class="zoom-num">13</span>
+    <div><h2>Sizing fast · 25 / 50 / 75 / 100%</h2><p>The quick-size buttons should drive the whole form in sympathy — press feedback, the amount counting to the new value, the track filling with it.</p></div>
+    <span class="zoom-region">TRADE PANEL</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span><div class="ba-stage"><div id="szNow"></div></div><div class="ba-note">amount jumps · button just highlights</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><div class="ba-stage"><div id="szProp"></div></div><div class="ba-note">press scale · amount counts · track fills</div></div>
+  </div>
+</section>
+
+<!-- ════ 14 CHART TIMEFRAME ════ -->
+<section class="zoom" id="z14">
+  <div class="zoom-head"><span class="zoom-num">14</span>
+    <div><h2>Changing resolution · chart timeframe</h2><p>Switching 1m → 1h snaps the chart. Slide the active pill and re-stagger the candles in so the change reads as a transition, not a flicker.</p></div>
+    <span class="zoom-region">CHART</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span><div class="ba-stage"><div id="chNow2"></div></div><div class="ba-note">pill jumps · candles repaint instantly</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><div class="ba-stage"><div id="chProp2"></div></div><div class="ba-note">pill springs · candles grow in, staggered</div></div>
+  </div>
+</section>
+
+<!-- ════ 15 TRADES TAPE ════ -->
+<section class="zoom" id="z15">
+  <div class="zoom-head"><span class="zoom-num">15</span>
+    <div><h2>The tape · live trades</h2><p>Under the Trades tab, prints should stream — each new fill slides in from the top with a directional flash and pushes the tape down.</p></div>
+    <span class="zoom-region">ORDER BOOK · TRADES</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span><div class="ba-stage"><div id="tpNow"></div></div><div class="ba-note">list re-renders in place</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><div class="ba-stage"><div id="tpProp"></div></div><div class="ba-note">new print slides in + flashes · tape scrolls</div></div>
+  </div>
+</section>
+
+<!-- ════ 16 FUNDING COUNTDOWN ════ -->
+<section class="zoom" id="z16">
+  <div class="zoom-head"><span class="zoom-num">16</span>
+    <div><h2>Perp mechanics · funding countdown</h2><p>Funding is invisible until it hits. A countdown ring to the next funding — pulsing the rate as it settles — makes a core perp mechanic legible.</p></div>
+    <span class="zoom-region">PRICE TICKER · PERP</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span><div class="ba-stage"><div id="fnNow"></div></div><div class="ba-note">static rate · no sense of timing</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><div class="ba-stage"><div id="fnProp"></div></div><div class="ba-note">ring depletes to next funding · rate pulses on tick</div></div>
+  </div>
+</section>
+
+<!-- ════ 17 MARGIN MODE SEGMENTED ════ -->
+<section class="zoom" id="z17">
+  <div class="zoom-head"><span class="zoom-num">17</span>
+    <div><h2>Margin mode · Cross / Isolated</h2><p>Two separate buttons today. A segmented control with a sliding pill makes the choice feel like one switch — and cross-fades the explanation.</p></div>
+    <span class="zoom-region">TRADE PANEL</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span><div class="ba-stage"><div id="sgNow"></div></div><div class="ba-note">text bolds instantly</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><div class="ba-stage"><div id="sgProp"></div></div><div class="ba-note">pill springs across · sub-text cross-fades</div></div>
+  </div>
+</section>
+
+<!-- ════ 18 CONNECT WALLET ════ -->
+<section class="zoom" id="z18">
+  <div class="zoom-head"><span class="zoom-num">18</span>
+    <div><h2>Onboarding · connect wallet</h2><p>The first interaction anyone has. Make connecting feel like progress — connecting state, then a confident morph into the connected pill.</p></div>
+    <span class="zoom-region">GLOBAL · NAV</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span><div class="ba-stage"><div id="cnNow"></div></div><div class="ba-note">text swaps to address instantly</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><div class="ba-stage"><div id="cnProp"></div></div><div class="ba-note">“CONNECTING…” → morph to avatar + address</div></div>
+  </div>
+</section>
+
+<!-- ════ 19 MARKET SWITCH SKELETON ════ -->
+<section class="zoom" id="z19">
+  <div class="zoom-head"><span class="zoom-num">19</span>
+    <div><h2>Loading · switching markets</h2><p>Changing teams reloads the whole panel. A brief skeleton-shimmer into a fade-in beats content popping in cold — the app feels considered under latency.</p></div>
+    <span class="zoom-region">GLOBAL</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span><div class="ba-stage"><div id="mkNow"></div></div><div class="ba-note">content pops in cold</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><div class="ba-stage"><div id="mkProp"></div></div><div class="ba-note">skeleton shimmer → content fades in</div></div>
+  </div>
+</section>
+
+<!-- ════ 20 SLIPPAGE GUARD ════ -->
+<section class="zoom" id="z20">
+  <div class="zoom-head"><span class="zoom-num">20</span>
+    <div><h2>Risk · max-slippage guard</h2><p>Setting slippage tolerance is a safety control. The value should roll and the colour escalate as it climbs, with a warning past a sane threshold.</p></div>
+    <span class="zoom-region">TRADE PANEL · RISK</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span><div class="ba-stage"><div id="slNow"></div></div><div class="ba-note">value set silently</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><div class="ba-stage"><div id="slProp"></div></div><div class="ba-note">value rolls · green → amber → red · warning</div></div>
+  </div>
+</section>
+
+<footer>
+  <div class="fl">TAIL.TRADE · trading-panel motion proposals · built from the <a href="https://github.com/frertommy/taildesign">production /trade source</a> · <a href="../motion-lab/">Lab I</a> · <a href="../motion-lab-2/">Lab II</a></div>
+</footer>
+
+<script>
+function onVisible(el,cb){ new IntersectionObserver(es=>es.forEach(e=>cb(e.isIntersecting)),{threshold:.15}).observe(el); }
+const lerp=(a,b,t)=>a+(b-a)*t;
+const fmt$=n=>'$'+Math.round(n).toLocaleString('en-US');
+
+/* ── board: market list ── */
+(function(){
+  const teams=[['Arsenal','34.52','+2.35','up',1],['PSG','42.05','-1.12','dn'],['Man City','28.90','+0.84','up'],
+    ['Liverpool','31.20','+1.45','up'],['Real Madrid','55.10','-0.32','dn'],['Barcelona','48.75','+0.92','up'],
+    ['Chelsea','22.40','-2.05','dn'],['Bayern','39.60','+1.78','up'],['Inter','26.15','+0.41','up'],['Juventus','24.80','-0.66','dn']];
+  document.getElementById('mlist').innerHTML=teams.map(t=>`
+    <div class="m-row ${t[4]?'active':''}"><span class="mr-name"><span class="m-logo">${t[0][0]}</span>${t[0]}</span>
+      <span class="mr-px">${t[1]} <span class="${t[3]}">${t[2]}%</span></span></div>`).join('');
+})();
+
+/* ── board: chart ── */
+(function(){
+  const svg=document.getElementById('chartsvg'); const N=40; let x=20,prev=150,parts=[],line=[];
+  for(let i=0;i<N;i++){ const o=prev; const c=o+(Math.sin(i*1.7)*10+(Math.random()-0.45)*16); const hi=Math.max(o,c)+Math.random()*8; const lo=Math.min(o,c)-Math.random()*8;
+    const up=c<o; const col=up?'#B2ED68':'#B30F43'; const cx=20+i*14.5;
+    parts.push(`<line x1="${cx}" y1="${lo}" x2="${cx}" y2="${hi}" stroke="${col}" stroke-width="1"/>`);
+    parts.push(`<rect x="${cx-4}" y="${Math.min(o,c)}" width="8" height="${Math.max(2,Math.abs(c-o))}" fill="${col}"/>`);
+    line.push(`${cx},${c}`); prev=c; }
+  svg.innerHTML=parts.join('')+`<polyline points="${line.join(' ')}" fill="none" stroke="rgba(178,237,104,.35)" stroke-width="1"/>`;
+})();
+
+/* ── board: order book ── */
+(function(){
+  const mk=(side,base,step)=>{ let html=''; for(let i=0;i<7;i++){ const p=(base+(side==='ask'?1:-1)*step*i).toFixed(2); const sz=(Math.random()*900+100|0); const w=20+Math.random()*70;
+    html+=`<div class="ob-row ${side}"><span class="obp">${p}</span><span class="obs">${sz}</span><div class="ob-bar" style="width:${w}%"></div></div>`; } return html; };
+  document.getElementById('obAsks').innerHTML=mk('ask',34.56,0.01);
+  document.getElementById('obBids').innerHTML=mk('bid',34.50,0.01);
+})();
+
+/* ════ 01 BUY BUTTON ════ */
+(function(){
+  const now=document.getElementById('buyNow');
+  now.addEventListener('click',()=>{ now.style.background='var(--green-dim)'; setTimeout(()=>now.style.background='var(--green)',150); });
+  const prop=document.getElementById('buyProp'); let busy=false;
+  function play(){ if(busy)return; busy=true; const t=prop;
+    t.style.transition='transform .12s'; t.style.transform='scale(.97)';
+    setTimeout(()=>{ t.style.transform='scale(1)'; t.innerHTML='<span class="spinner"></span>PLACING…'; },120);
+    setTimeout(()=>{ // fill sweep
+      t.innerHTML='FILLED ✓'; t.style.transition='transform .25s cubic-bezier(.2,1.4,.4,1)'; t.style.transform='scale(1.05)';
+      t.animate([{boxShadow:'0 0 0 0 rgba(178,237,104,.6)'},{boxShadow:'0 0 0 16px rgba(178,237,104,0)'}],{duration:600,easing:'ease-out'});
+    },1000);
+    setTimeout(()=>{ t.style.transform='scale(1)'; },1280);
+    setTimeout(()=>{ t.innerHTML='BUY / LONG'; busy=false; },2200);
+  }
+  prop.addEventListener('click',play);
+  document.querySelectorAll('[data-replay="buyProp"]').forEach(b=>b.addEventListener('click',play));
+  onVisible(prop,v=>{ if(v){ play(); clearInterval(prop._iv); prop._iv=setInterval(play,3600);} else clearInterval(prop._iv); });
+})();
+
+/* ════ 02 LEVERAGE ════ */
+(function(){
+  // NOW: jumps
+  const lvlN=document.getElementById('lvlNow'),fillN=document.getElementById('fillNow'),thN=document.getElementById('thumbNow'),amtN=document.getElementById('amtNow');
+  // PROP: eased
+  const lvlP=document.getElementById('lvlProp'),fillP=document.getElementById('fillProp'),thP=document.getElementById('thumbProp'),amtP=document.getElementById('amtProp');
+  const seq=[5,12,20,8,30,3,15]; let i=0;
+  let cur=5,curAmt=1000,disp=5,dispAmt=1000,target=5,run=false,raf;
+  function tick(){ const lev=seq[i]; i=(i+1)%seq.length; target=lev; }
+  function loop(){ if(!run)return; raf=requestAnimationFrame(loop);
+    // NOW snaps to target
+    const pN=target/30*100; lvlN.textContent=target+'×'; fillN.style.width=pN+'%'; thN.style.left=pN+'%'; amtN.textContent=fmt$(target*1500/5*1+ (target*200));
+    // PROP eases
+    disp=lerp(disp,target,0.12); dispAmt=lerp(dispAmt,target*350+250,0.1);
+    const pP=disp/30*100; lvlP.textContent=(Math.round(disp))+'×'; fillP.style.width=pP+'%'; thP.style.left=pP+'%';
+    fillP.style.background=`color-mix(in srgb, var(--green) ${50+disp/30*50}%, #2a3a18)`;
+    amtP.textContent=fmt$(dispAmt);
+  }
+  amtN.textContent=fmt$(1700); amtP.textContent=fmt$(2000);
+  onVisible(lvlP,v=>{ if(v&&!run){run=true;loop();clearInterval(lvlP._iv);lvlP._iv=setInterval(tick,1500);} else if(!v){run=false;cancelAnimationFrame(raf);clearInterval(lvlP._iv);} });
+})();
+
+/* ════ 03 ORDER BOOK ════ */
+(function(){
+  function build(host,animated){ let asks=[],bids=[];
+    for(let i=0;i<6;i++){ asks.push({p:(34.56+i*0.01),s:(Math.random()*900+100|0),w:20+Math.random()*70});
+      bids.push({p:(34.50-i*0.01),s:(Math.random()*900+100|0),w:20+Math.random()*70}); }
+    function render(){ host.innerHTML =
+      asks.map(r=>`<div class="r ask"><span class="p">${r.p.toFixed(2)}</span><span class="s">${r.s}</span><div class="bar" style="width:${r.w}%"></div></div>`).join('')
+      +`<div class="mid">— 34.52 —</div>`
+      +bids.map(r=>`<div class="r bid"><span class="p">${r.p.toFixed(2)}</span><span class="s">${r.s}</span><div class="bar" style="width:${r.w}%"></div></div>`).join(''); }
+    render();
+    return { tick(){
+      // change a few sizes/widths
+      [asks,bids].forEach(side=>side.forEach(r=>{ if(Math.random()<0.5){ r.s=(Math.random()*900+100|0); r.w=20+Math.random()*70; } }));
+      if(!animated){ render(); return; }
+      // animated: update widths in place (CSS transition), flash a random level
+      const rows=host.querySelectorAll('.r'); const all=[...asks,...bids];
+      rows.forEach((el,idx)=>{ const bar=el.querySelector('.bar'); bar.style.width=all[idx].w+'%'; el.querySelector('.s').textContent=all[idx].s; });
+      const f=rows[Math.random()*rows.length|0]; if(f){ f.animate([{background:'rgba(255,255,255,.18)'},{background:'rgba(255,255,255,0)'}],{duration:450,easing:'ease-out'}); }
+    }};
+  }
+  const now=build(document.getElementById('obNow'),false);
+  const prop=build(document.getElementById('obProp'),true);
+  onVisible(document.getElementById('obProp'),v=>{ if(v){ clearInterval(window._ob); window._ob=setInterval(()=>{now.tick();prop.tick();},900);} else clearInterval(window._ob); });
+})();
+
+/* ════ 04 MARKET SELECTOR ════ */
+(function(){
+  const items=[['Arsenal','34.52','+2.35','up'],['PSG','42.05','-1.12','dn'],['Man City','28.90','+0.84','up'],['Liverpool','31.20','+1.45','up'],['Real Madrid','55.10','-0.32','dn']];
+  function build(host,animated){
+    host.innerHTML=`<div class="w-sel-btn"><span class="tk-logo">A</span><span class="nm">ARSENAL</span>
+      <svg class="cv" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></div>
+      <div class="w-sel-menu" style="display:none">${items.map(t=>`<div class="w-sel-item"><span>${t[0]}</span><span class="${t[3]}">${t[1]}</span></div>`).join('')}</div>`;
+    const menu=host.querySelector('.w-sel-menu'), cv=host.querySelector('.cv'), btn=host.querySelector('.w-sel-btn');
+    const its=[...host.querySelectorAll('.w-sel-item')];
+    let open=false;
+    function set(o){ open=o;
+      if(!animated){ menu.style.display=o?'block':'none'; cv.style.transform=o?'rotate(180deg)':'rotate(0)'; return; }
+      cv.style.transform=o?'rotate(180deg)':'rotate(0)';
+      if(o){ menu.style.display='block'; menu.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,easing:'cubic-bezier(.16,1,.3,1)'});
+        its.forEach((it,k)=>{ it.style.opacity=0; it.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,delay:k*35,easing:'ease-out',fill:'forwards'}); setTimeout(()=>it.style.opacity=1,240+k*35); });
+      } else { menu.animate([{opacity:1},{opacity:0}],{duration:140,easing:'ease-in'}); setTimeout(()=>{ if(!open)menu.style.display='none'; },130); }
+    }
+    btn.addEventListener('click',()=>set(!open));
+    return {toggle(){ set(!open); }};
+  }
+  build(document.getElementById('selNow'),false);
+  const prop=build(document.getElementById('selProp'),true);
+  onVisible(document.getElementById('selProp'),v=>{ if(v){ clearInterval(window._sel); window._sel=setInterval(()=>prop.toggle(),2000);} else clearInterval(window._sel); });
+})();
+
+/* ════ 05 ORDER TYPE TABS ════ */
+(function(){
+  function wire(wrap,ul,spring){ const tabs=[...wrap.querySelectorAll('.w-tab')];
+    function move(el,animate){ ul.style.display='block'; const wr=wrap.getBoundingClientRect(), r=el.getBoundingClientRect();
+      ul.style.transition = animate&&spring ? 'left .5s cubic-bezier(.34,1.56,.4,1), width .5s cubic-bezier(.34,1.56,.4,1)' : 'none';
+      ul.style.left=(r.left-wr.left)+'px'; ul.style.width=r.width+'px'; }
+    function sel(el,animate){ tabs.forEach(t=>t.classList.remove('active')); el.classList.add('active'); move(el,animate); }
+    tabs.forEach(t=>t.addEventListener('click',()=>sel(t,true)));
+    move(wrap.querySelector('.active'),false);
+    return { cycle(){ const a=wrap.querySelector('.active'); let n=a.nextElementSibling; if(!n||!n.classList.contains('w-tab'))n=tabs[0]; sel(n,true); } };
+  }
+  const now=wire(document.getElementById('tabsNow'),document.getElementById('ulNow'),false);
+  const prop=wire(document.getElementById('tabsProp'),document.getElementById('ulProp'),true);
+  const sec=document.getElementById('z5');
+  onVisible(sec,v=>{ if(v){ clearInterval(window._t5); window._t5=setInterval(()=>{now.cycle();prop.cycle();},1700);} else clearInterval(window._t5); });
+})();
+
+/* ════ 06 POSITIONS TABS + PNL ════ */
+(function(){
+  function wire(wrap,ul){ const tabs=[...wrap.querySelectorAll('.w-tab')];
+    function move(el){ if(!ul)return; ul.style.display='block'; const wr=wrap.getBoundingClientRect(),r=el.getBoundingClientRect();
+      ul.style.transition='left .5s cubic-bezier(.34,1.56,.4,1), width .5s cubic-bezier(.34,1.56,.4,1)'; ul.style.left=(r.left-wr.left)+'px'; ul.style.width=r.width+'px'; }
+    function sel(el){ tabs.forEach(t=>t.classList.remove('active')); el.classList.add('active'); move(el); }
+    tabs.forEach(t=>t.addEventListener('click',()=>sel(t)));
+    if(ul)move(wrap.querySelector('.active'));
+    return { cycle(){ const a=wrap.querySelector('.active'); let n=a.nextElementSibling; if(!n||!n.classList.contains('w-tab'))n=tabs[0]; sel(n); } };
+  }
+  wire(document.getElementById('ptabNow'),null);
+  const prop=wire(document.getElementById('ptabProp'),document.getElementById('ulP6'));
+  const pnlP=document.getElementById('pnlProp'); let raf,run=false,disp=0;const target=1240;
+  function count(){ disp=0; }
+  function loop(){ if(!run)return; raf=requestAnimationFrame(loop); disp=lerp(disp,target,0.08); pnlP.textContent='+$'+Math.round(disp).toLocaleString('en-US'); pnlP.style.color='var(--green)'; }
+  const sec=document.getElementById('z6');
+  onVisible(sec,v=>{ if(v){ run=true;count();loop(); clearInterval(window._t6); window._t6=setInterval(()=>{prop.cycle();count();},2000);} else {run=false;cancelAnimationFrame(raf);clearInterval(window._t6);} });
+})();
+
+/* ════ 07 PRICE TICKER ════ */
+(function(){
+  const pxN=document.getElementById('pxNow'),chN=document.getElementById('chNow'),pxP=document.getElementById('pxProp'),chP=document.getElementById('chProp');
+  let price=34.52, chg=2.35;
+  function step(){ const d=(Math.random()-0.45)*0.6; price=Math.max(28,price+d); const up=d>=0; chg=Math.max(-9,Math.min(9,chg+d*0.6));
+    // NOW: instant
+    pxN.textContent=price.toFixed(2); chN.textContent=(chg>=0?'+':'')+chg.toFixed(2)+'%'; chN.style.color=chg>=0?'var(--green)':'var(--red-bright)';
+    // PROP: flash + roll
+    pxP.textContent=price.toFixed(2); pxP.style.color=up?'var(--green)':'var(--red-bright)';
+    pxP.animate([{background:up?'rgba(178,237,104,.22)':'rgba(179,15,67,.28)'},{background:'rgba(0,0,0,0)'}],{duration:550,easing:'ease-out'});
+    pxP.animate([{transform:'translateY('+(up?'6px':'-6px')+')',opacity:.4},{transform:'translateY(0)',opacity:1}],{duration:300,easing:'cubic-bezier(.16,1,.3,1)'});
+    chP.textContent=(chg>=0?'▲ +':'▼ ')+chg.toFixed(2)+'%'; chP.style.color=chg>=0?'var(--green)':'var(--red-bright)';
+    chP.animate([{background:chg>=0?'rgba(178,237,104,.2)':'rgba(179,15,67,.25)'},{background:'rgba(0,0,0,0)'}],{duration:550,easing:'ease-out'});
+    setTimeout(()=>pxP.style.color='#fff',400);
+  }
+  const sec=document.getElementById('z7');
+  onVisible(sec,v=>{ if(v){ clearInterval(window._t7); window._t7=setInterval(step,1100);} else clearInterval(window._t7); });
+})();
+
+/* ════ 08 CHECKBOXES ════ */
+(function(){
+  const check='<svg viewBox="0 0 24 24" fill="none" stroke="#B2ED68" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+  function wire(el,animated){ const box=el.querySelector('.w-box'); let on=false;
+    function set(o){ on=o; el.classList.toggle('on',o);
+      if(o){ box.innerHTML=check; if(animated){ box.animate([{transform:'scale(.8)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'});
+        const path=box.querySelector('path'); const len=path.getTotalLength(); path.style.strokeDasharray=len; path.style.strokeDashoffset=len; path.animate([{strokeDashoffset:len},{strokeDashoffset:0}],{duration:260,easing:'ease-out',fill:'forwards'}); } }
+      else box.innerHTML='';
+    }
+    el.addEventListener('click',()=>set(!on));
+    return { toggle(){ set(!on); } };
+  }
+  const n1=wire(document.getElementById('ckNow1'),false),n2=wire(document.getElementById('ckNow2'),false);
+  const p1=wire(document.getElementById('ckProp1'),true),p2=wire(document.getElementById('ckProp2'),true);
+  const sec=document.getElementById('z8'); let s=0;
+  onVisible(sec,v=>{ if(v){ clearInterval(window._t8); window._t8=setInterval(()=>{ s++; if(s%2){p1.toggle();n1.toggle();}else{p2.toggle();n2.toggle();} },1400);} else clearInterval(window._t8); });
+})();
+
+/* ════ 09 FILLED FEEDBACK ════ */
+(function(){
+  const host=document.getElementById('feedProp');
+  function play(){ host.innerHTML=`
+    <div class="w-toast"><div class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></div>
+      <div><div class="tt">LONG ARSENAL · FILLED</div><div class="ts">1,000 USDC @ 34.52 · 5×</div></div></div>
+    <div class="w-postable"><div class="w-poshead"><span>Market</span><span>Size</span><span>PnL</span></div><div id="newrow"></div></div>`;
+    const toast=host.querySelector('.w-toast');
+    toast.animate([{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'translateX(0)'}],{duration:360,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});
+    setTimeout(()=>{ const row=document.getElementById('newrow');
+      row.innerHTML=`<div class="w-posrow"><span style="color:var(--green)">Arsenal · LONG 5×</span><span>1,000</span><span style="color:var(--green)">+$0</span></div>`;
+      const r=row.firstElementChild;
+      r.animate([{opacity:0,transform:'translateY(-12px)'},{opacity:1,transform:'translateY(0)'}],{duration:380,easing:'cubic-bezier(.16,1,.3,1)'});
+      r.animate([{background:'rgba(178,237,104,.25)'},{background:'rgba(178,237,104,0)'}],{duration:900,easing:'ease-out'});
+    },420);
+    setTimeout(()=>{ const t=host.querySelector('.w-toast'); if(t)t.animate([{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX(40px)'}],{duration:300,easing:'ease-in',fill:'forwards'}); },2600);
+  }
+  document.querySelectorAll('[data-replay="feedProp"]').forEach(b=>b.addEventListener('click',play));
+  onVisible(host,v=>{ if(v){ play(); clearInterval(host._iv); host._iv=setInterval(play,4000);} else clearInterval(host._iv); });
+})();
+
+/* ════ 10 EQUITY BAR ════ */
+(function(){
+  const eqN=document.getElementById('eqNow'),pcN=document.getElementById('eqpcNow'),bpN=document.getElementById('bpNow');
+  const eqP=document.getElementById('eqProp'),pcP=document.getElementById('eqpcProp'),bpP=document.getElementById('bpProp');
+  const seq=[45,72,30,90,55]; let i=0,disp=45,dispBp=23625,target=45,run=false,raf;
+  eqP.style.transition='width .6s cubic-bezier(.16,1,.3,1)';
+  function tick(){ target=seq[i]; i=(i+1)%seq.length;
+    // NOW jumps
+    eqN.style.width=target+'%'; pcN.textContent=target+'%'; bpN.textContent=fmt$(target/100*52500);
+  }
+  function loop(){ if(!run)return; raf=requestAnimationFrame(loop);
+    disp=lerp(disp,target,0.1); dispBp=lerp(dispBp,target/100*52500,0.1);
+    eqP.style.width=target+'%'; pcP.textContent=Math.round(disp)+'%'; bpP.textContent=fmt$(dispBp);
+  }
+  const sec=document.getElementById('z10');
+  onVisible(sec,v=>{ if(v){ run=true;loop(); clearInterval(window._t10); window._t10=setInterval(tick,1600);} else {run=false;cancelAnimationFrame(raf);clearInterval(window._t10);} });
+})();
+
+/* ════ 11 LIQUIDATION RISK ════ */
+(function(){
+  const sec=document.getElementById('z11');
+  function build(host){ host.innerHTML=`<div class="w2-risk">
+    <div class="row"><span>Leverage</span><b class="lv">5×</b></div>
+    <div class="row"><span>Mark price</span><b>34.52</b></div>
+    <div class="row"><span>Liq. price</span><b class="liq">26.80</b></div>
+    <div class="w2-meter"><div class="fill"></div><div class="mk"></div></div>
+    <div class="cap"><span>safe</span><span>liquidation →</span></div></div>`;
+    return { lv:host.querySelector('.lv'), liq:host.querySelector('.liq'), fill:host.querySelector('.fill'), meter:host.querySelector('.w2-meter') }; }
+  const now=build(document.getElementById('liqNow')), prop=build(document.getElementById('liqProp'));
+  const seq=[3,8,15,25,5,20]; let i=0,target=5,dispLev=5,run=false,raf,danger=false;
+  const liqFor=l=>34.52*(1-0.93/l), risk=l=>Math.min(1,l/30*1.12);
+  function applyNow(){ now.lv.textContent=Math.round(target)+'×'; now.liq.textContent=liqFor(target).toFixed(2); now.fill.style.width=(risk(target)*94)+'%'; }
+  function loop(){ if(!run)return; raf=requestAnimationFrame(loop);
+    dispLev=lerp(dispLev,target,0.12); const r=risk(dispLev);
+    prop.lv.textContent=Math.round(dispLev)+'×'; prop.liq.textContent=liqFor(dispLev).toFixed(2); prop.fill.style.width=(r*94)+'%';
+    const col=r<0.45?'var(--green)':r<0.72?'#e8b23a':'var(--red-bright)'; prop.fill.style.background=col;
+    const d=r>0.72; prop.liq.style.color=d?'var(--red-bright)':'#fff';
+    if(d&&!danger){ danger=true; prop.liq.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:520}); prop.meter.animate([{boxShadow:'0 0 0 0 rgba(179,15,67,.55)'},{boxShadow:'0 0 0 7px rgba(179,15,67,0)'}],{duration:620}); }
+    if(!d)danger=false; }
+  function tick(){ target=seq[i]; i=(i+1)%seq.length; applyNow(); }
+  onVisible(sec,v=>{ if(v){run=true;applyNow();loop(); clearInterval(sec._iv); sec._iv=setInterval(tick,1600);} else {run=false;cancelAnimationFrame(raf);clearInterval(sec._iv);} });
+})();
+
+/* ════ 12 CLOSE POSITION ════ */
+(function(){
+  const sec=document.getElementById('z12'), nowH=document.getElementById('clNow'), propH=document.getElementById('clProp');
+  const ROW=`<div class="w2-posrow"><span style="color:var(--green)">Arsenal · LONG 5×</span><span>1,000</span><span style="color:var(--green)">+$1,240</span><span class="x">✕</span></div>`;
+  let run=false;
+  function cycleNow(){ if(!run)return; nowH.innerHTML=ROW; const r=nowH.firstElementChild, close=()=>{ r.style.visibility='hidden'; nowH._t=setTimeout(cycleNow,800); }; r.querySelector('.x').onclick=close; nowH._t=setTimeout(close,1300); }
+  function cycleProp(){ if(!run)return; propH.innerHTML=ROW; const r=propH.firstElementChild;
+    const close=()=>{ r.animate([{background:'rgba(178,237,104,.35)'},{background:'var(--panel2)'}],{duration:450}); r.style.overflow='hidden'; const h=r.offsetHeight;
+      setTimeout(()=>{ r.style.transition='all .5s cubic-bezier(.5,0,.75,0)'; r.style.height=h+'px'; r.getBoundingClientRect();
+        r.style.height='0'; r.style.opacity='0'; r.style.paddingTop='0'; r.style.paddingBottom='0'; r.style.borderWidth='0'; r.style.marginTop='0'; r.style.transform='translateX(40px)'; },420);
+      propH._t=setTimeout(cycleProp,1500); };
+    r.querySelector('.x').onclick=close; propH._t=setTimeout(close,1300); }
+  onVisible(sec,v=>{ if(v&&!run){run=true;cycleNow();cycleProp();} else if(!v){run=false;clearTimeout(nowH._t);clearTimeout(propH._t);} });
+})();
+
+/* ════ 13 SIZE % ════ */
+(function(){
+  const sec=document.getElementById('z13'), BP=52500;
+  function build(host){ host.innerHTML=`<div class="w2-sz"><div class="w2-pcts">${[25,50,75,100].map(p=>`<span class="w2-pct" data-p="${p}">${p}%</span>`).join('')}</div><div class="w2-amt">$0</div><div class="w2-track"><div class="f"></div></div></div>`;
+    return { pcts:[...host.querySelectorAll('.w2-pct')], amt:host.querySelector('.w2-amt'), f:host.querySelector('.f') }; }
+  const now=build(document.getElementById('szNow')), prop=build(document.getElementById('szProp'));
+  prop.f.style.transition='width .5s cubic-bezier(.16,1,.3,1)';
+  const seq=[25,50,75,100]; let i=0,target=25,disp=0,run=false,raf;
+  const act=(o,p)=>o.pcts.forEach(b=>b.classList.toggle('on',+b.dataset.p===p));
+  function tick(){ target=seq[i]; i=(i+1)%seq.length;
+    act(now,target); now.amt.textContent=fmt$(target/100*BP); now.f.style.width=target+'%';
+    act(prop,target); const b=prop.pcts.find(x=>+x.dataset.p===target); if(b)b.animate([{transform:'scale(.9)'},{transform:'scale(1)'}],{duration:240,easing:'ease-out'}); prop.f.style.width=target+'%'; }
+  function loop(){ if(!run)return; raf=requestAnimationFrame(loop); disp=lerp(disp,target/100*BP,0.13); prop.amt.textContent=fmt$(disp); }
+  onVisible(sec,v=>{ if(v){run=true;loop();tick(); clearInterval(sec._iv); sec._iv=setInterval(tick,1400);} else {run=false;cancelAnimationFrame(raf);clearInterval(sec._iv);} });
+})();
+
+/* ════ 14 CHART TIMEFRAME ════ */
+(function(){
+  const sec=document.getElementById('z14');
+  function candles(seed){ let p=48,o=[]; for(let i=0;i<18;i++){ const op=p,cl=op+(Math.sin(i*1.3+seed)*6+(Math.sin(seed*9+i)*5)); const up=cl<op; o.push({op,cl,up,x:8+i*15}); p=cl; } return o; }
+  function build(host){ host.innerHTML=`<div class="w2-chart"><div class="w2-tfs">${['1m','5m','15m','1h'].map((t,k)=>`<span class="w2-tf ${k===2?'on':''}" data-k="${k}">${t}</span>`).join('')}<div class="w2-tfpill"></div></div><svg viewBox="0 0 280 96" preserveAspectRatio="none"></svg></div>`;
+    return { tfs:[...host.querySelectorAll('.w2-tf')], pill:host.querySelector('.w2-tfpill'), svg:host.querySelector('svg') }; }
+  const now=build(document.getElementById('chNow2')), prop=build(document.getElementById('chProp2'));
+  function draw(o,seed,animate){ const cs=candles(seed);
+    o.svg.innerHTML=cs.map(c=>{ const col=c.up?'#B2ED68':'#B30F43', y=Math.min(c.op,c.cl), h=Math.max(2,Math.abs(c.cl-c.op));
+      return `<rect x="${c.x-4}" y="${y}" width="8" height="${h}" fill="${col}" style="transform-box:fill-box;transform-origin:center bottom"/>`; }).join('');
+    if(animate)[...o.svg.children].forEach((r,k)=>r.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:300,delay:k*16,easing:'cubic-bezier(.16,1,.3,1)'})); }
+  function pill(o,el,animate){ o.pill.style.transition=animate?'left .45s cubic-bezier(.34,1.56,.4,1), width .45s, top .45s':'none'; o.pill.style.left=el.offsetLeft+'px'; o.pill.style.top=el.offsetTop+'px'; o.pill.style.width=el.offsetWidth+'px'; o.pill.style.height=el.offsetHeight+'px'; }
+  function setA(o,k,animate){ o.tfs.forEach(t=>t.classList.toggle('on',+t.dataset.k===k)); pill(o,o.tfs[k],animate); }
+  draw(now,1,false); draw(prop,1,false); setA(now,2,false); setA(prop,2,false);
+  let i=2,seed=1,run=false;
+  function tick(){ i=(i+1)%4; seed++; setA(now,i,false); draw(now,seed,false); setA(prop,i,true); draw(prop,seed,true); }
+  onVisible(sec,v=>{ if(v){run=true; setA(now,2,false); setA(prop,2,false); clearInterval(sec._iv); sec._iv=setInterval(tick,1700);} else {run=false;clearInterval(sec._iv);} });
+})();
+
+/* ════ 15 TRADES TAPE ════ */
+(function(){
+  const sec=document.getElementById('z15');
+  const pad=n=>((Math.random()*n|0)+'').padStart(2,'0');
+  const mk=()=>({up:Math.random()>0.45,p:(34.4+Math.random()*0.3).toFixed(2),s:(Math.random()*500+20|0),t:`${pad(59)}:${pad(59)}`});
+  function build(host){ host.innerHTML=`<div class="w2-tape"><div class="h"><span>Price</span><span>Size</span><span>Time</span></div><div class="body"></div></div>`; return host.querySelector('.body'); }
+  const nowB=build(document.getElementById('tpNow')), propB=build(document.getElementById('tpProp'));
+  let rows=[]; for(let i=0;i<7;i++)rows.push(mk());
+  const render=b=>b.innerHTML=rows.map(r=>`<div class="tr"><span class="${r.up?'buy':'sell'}">${r.p}</span><span>${r.s}</span><span class="tm">${r.t}</span></div>`).join('');
+  render(nowB); render(propB); let run=false;
+  function tick(){ const t=mk(); rows.unshift(t); rows.pop(); render(nowB); render(propB);
+    const f=propB.firstElementChild; if(f){ f.animate([{opacity:0,transform:'translateY(-100%)'},{opacity:1,transform:'translateY(0)'}],{duration:340,easing:'cubic-bezier(.16,1,.3,1)'}); f.animate([{background:t.up?'rgba(178,237,104,.28)':'rgba(179,15,67,.28)'},{background:'transparent'}],{duration:600}); } }
+  onVisible(sec,v=>{ if(v){run=true; clearInterval(sec._iv); sec._iv=setInterval(tick,950);} else {run=false;clearInterval(sec._iv);} });
+})();
+
+/* ════ 16 FUNDING COUNTDOWN ════ */
+(function(){
+  const sec=document.getElementById('z16');
+  function build(host){ host.innerHTML=`<div class="w2-fund"><div class="w2-ring"><span class="cd">0:08</span></div><div class="info"><div class="l">Funding / 8h</div><div class="v">+0.0154%</div></div></div>`;
+    return { ring:host.querySelector('.w2-ring'), cd:host.querySelector('.cd'), v:host.querySelector('.v') }; }
+  const now=build(document.getElementById('fnNow')), prop=build(document.getElementById('fnProp'));
+  now.ring.style.background='conic-gradient(var(--green-dim) 200deg, var(--chip) 0deg)'; now.cd.textContent='8h'; now.cd.style.color='var(--muted)';
+  let t=8,run=false,raf,last=performance.now();
+  function loop(n){ if(!run)return; raf=requestAnimationFrame(loop); const dt=(n-last)/1000; last=n; t-=dt;
+    if(t<=0){ t=8; prop.v.animate([{transform:'scale(1.3)',color:'#fff'},{transform:'scale(1)'}],{duration:500,easing:'ease-out'}); }
+    const f=t/8; prop.cd.textContent='0:'+String(Math.max(0,Math.ceil(t))).padStart(2,'0');
+    prop.ring.style.background=`conic-gradient(var(--green) ${f*360}deg, var(--chip) 0deg)`; }
+  onVisible(sec,v=>{ if(v){run=true;last=performance.now();raf=requestAnimationFrame(loop);} else {run=false;cancelAnimationFrame(raf);} });
+})();
+
+/* ════ 17 MARGIN MODE ════ */
+(function(){
+  const sec=document.getElementById('z17'); const subs=['Shared margin across all positions','Margin isolated to this position'];
+  function build(host){ host.innerHTML=`<div><div class="w2-seg"><span class="opt on" data-k="0">Cross</span><span class="opt" data-k="1">Isolated</span><div class="pill"></div></div><div class="w2-segsub">${subs[0]}</div></div>`;
+    return { opts:[...host.querySelectorAll('.opt')], pill:host.querySelector('.pill'), sub:host.querySelector('.w2-segsub') }; }
+  const now=build(document.getElementById('sgNow')), prop=build(document.getElementById('sgProp'));
+  function setP(o,el,animate){ o.pill.style.transition=animate?'left .45s cubic-bezier(.34,1.56,.4,1), width .45s':'none'; o.pill.style.left=el.offsetLeft+'px'; o.pill.style.width=el.offsetWidth+'px'; }
+  function sel(o,k,animate){ o.opts.forEach(x=>x.classList.toggle('on',+x.dataset.k===k)); setP(o,o.opts[k],animate); o.sub.textContent=subs[k]; if(animate)o.sub.animate([{opacity:0},{opacity:1}],{duration:300}); }
+  sel(now,0,false); sel(prop,0,false); let k=0,run=false;
+  function tick(){ k=k?0:1; sel(now,k,false); sel(prop,k,true); }
+  onVisible(sec,v=>{ if(v){run=true; sel(now,0,false); sel(prop,k,false); clearInterval(sec._iv); sec._iv=setInterval(tick,1900);} else {run=false;clearInterval(sec._iv);} });
+})();
+
+/* ════ 18 CONNECT WALLET ════ */
+(function(){
+  const sec=document.getElementById('z18'), nowH=document.getElementById('cnNow'), propH=document.getElementById('cnProp'); let run=false;
+  function cycleNow(){ if(!run)return; nowH.innerHTML=`<button class="w2-connect">CONNECT WALLET</button>`; const b=nowH.firstElementChild;
+    const go=()=>{ nowH.innerHTML=`<div class="w2-connected"><span class="w2-av"></span>0x12…34a9</div>`; nowH._t=setTimeout(cycleNow,1600); }; b.onclick=go; nowH._t=setTimeout(go,1200); }
+  function cycleProp(){ if(!run)return; propH.innerHTML=`<button class="w2-connect">CONNECT WALLET</button>`; const b=propH.firstElementChild;
+    const go=()=>{ b.innerHTML='<span class="spinner" style="border-top-color:#0C0E12"></span>CONNECTING…';
+      setTimeout(()=>{ if(!run)return; propH.innerHTML=`<div class="w2-connected"><span class="w2-gd"></span><span class="w2-av"></span>0x12…34a9</div>`; const c=propH.firstElementChild;
+        c.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'scale(1)'}],{duration:360,easing:'cubic-bezier(.16,1,.3,1)'}); propH._t=setTimeout(cycleProp,1900); },900); };
+    b.onclick=go; propH._t=setTimeout(go,1200); }
+  onVisible(sec,v=>{ if(v&&!run){run=true;cycleNow();cycleProp();} else if(!v){run=false;clearTimeout(nowH._t);clearTimeout(propH._t);} });
+})();
+
+/* ════ 19 MARKET SWITCH SKELETON ════ */
+(function(){
+  const sec=document.getElementById('z19'), teams=[['A','ARSENAL','34.52'],['P','PSG','42.05'],['L','LIVERPOOL','31.20'],['M','MAN CITY','28.90']];
+  const nowH=document.getElementById('mkNow'), propH=document.getElementById('mkProp'); nowH.className='w2-mk'; propH.className='w2-mk';
+  const content=t=>`<div class="hd"><div class="logo">${t[0]}</div><div><div class="nm">${t[1]}</div><div class="px">${t[2]} USDC</div></div></div><div style="font-family:var(--mono);font-size:11px;color:var(--muted)">order book · depth · positions loaded</div>`;
+  const skel=`<div class="hd"><div class="w2-sk" style="width:30px;height:30px;border-radius:50%;margin:0"></div><div style="flex:1"><div class="w2-sk" style="width:60%"></div><div class="w2-sk" style="width:40%"></div></div></div><div class="w2-sk" style="width:88%"></div>`;
+  nowH.innerHTML=content(teams[0]); propH.innerHTML=content(teams[0]); let i=0,run=false;
+  function tick(){ i=(i+1)%teams.length; nowH.innerHTML=content(teams[i]);
+    propH.innerHTML=skel; setTimeout(()=>{ if(!run)return; propH.innerHTML=content(teams[i]); propH.animate([{opacity:.35},{opacity:1}],{duration:350,easing:'ease-out'}); },650); }
+  onVisible(sec,v=>{ if(v){run=true; clearInterval(sec._iv); sec._iv=setInterval(tick,2200);} else {run=false;clearInterval(sec._iv);} });
+})();
+
+/* ════ 20 SLIPPAGE GUARD ════ */
+(function(){
+  const sec=document.getElementById('z20');
+  function build(host){ host.innerHTML=`<div class="w2-slip"><div class="val">0.5%</div><div class="lab">max slippage tolerance</div><div class="track"><div class="f"></div><div class="th"></div></div><div class="w2-warn"></div></div>`;
+    return { val:host.querySelector('.val'), f:host.querySelector('.f'), th:host.querySelector('.th'), warn:host.querySelector('.w2-warn') }; }
+  const now=build(document.getElementById('slNow')), prop=build(document.getElementById('slProp'));
+  const seq=[0.5,3,6,10,2]; let i=0,target=0.5,disp=0.5,run=false,raf;
+  const colf=v=>v<3?'var(--green)':v<7?'#e8b23a':'var(--red-bright)';
+  function applyNow(){ const v=target,pc=Math.min(100,v/12*100); now.val.textContent=v+'%'; now.f.style.width=pc+'%'; now.th.style.left=pc+'%'; }
+  function loop(){ if(!run)return; raf=requestAnimationFrame(loop); disp=lerp(disp,target,0.12);
+    const v=disp,pc=Math.min(100,v/12*100),c=colf(v); prop.val.textContent=v.toFixed(1)+'%'; prop.val.style.color=c; prop.f.style.width=pc+'%'; prop.f.style.background=c; prop.th.style.left=pc+'%'; prop.th.style.borderColor=c;
+    prop.warn.textContent=v>7?'⚠ high slippage tolerance':''; }
+  function tick(){ target=seq[i]; i=(i+1)%seq.length; applyNow(); }
+  onVisible(sec,v=>{ if(v){run=true;applyNow();loop(); clearInterval(sec._iv); sec._iv=setInterval(tick,1700);} else {run=false;cancelAnimationFrame(raf);clearInterval(sec._iv);} });
+})();
+</script>
+</body>
+</html>

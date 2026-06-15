@@ -1,0 +1,68 @@
+{
+  "$description": "TAIL.TRADE design tokens (W3C draft format). Source: custom_perp/production services/frontend globals.css + Figma 'tail.trade' (FLIegXw9ktDPaTgnto8fmb). Import into Style Dictionary, Tokens Studio, or Figma variables.",
+  "color": {
+    "bg": {
+      "primary": { "$value": "#0C0E12", "$type": "color", "$description": "App background (product)" },
+      "secondary": { "$value": "#0F1419", "$type": "color", "$description": "Cards, popovers" },
+      "tertiary": { "$value": "#1A1F26", "$type": "color", "$description": "Inputs, secondary surfaces" },
+      "quaternary": { "$value": "#34363A", "$type": "color" },
+      "hover": { "$value": "#1F252E", "$type": "color" },
+      "landing": { "$value": "#242629", "$type": "color", "$description": "Marketing/landing background" }
+    },
+    "border": {
+      "default": { "$value": "#2A3038", "$type": "color" },
+      "landing": { "$value": "#242629", "$type": "color" }
+    },
+    "text": {
+      "primary": { "$value": "#E6E8EB", "$type": "color" },
+      "secondary": { "$value": "#8C919A", "$type": "color" },
+      "muted": { "$value": "#5C6370", "$type": "color" },
+      "nav": { "$value": "#999DA3", "$type": "color" },
+      "landing": { "$value": "#EEF1F6", "$type": "color" }
+    },
+    "green": {
+      "default": { "$value": "#B2ED68", "$type": "color", "$description": "Tail Lime — brand accent, LONG, CTAs" },
+      "light": { "$value": "#C4F285", "$type": "color" },
+      "dark": { "$value": "#93D44A", "$type": "color" }
+    },
+    "red": {
+      "default": { "$value": "#B30F43", "$type": "color", "$description": "Short Crimson — SHORT, losses, destructive" },
+      "light": { "$value": "#D4135A", "$type": "color" },
+      "dark": { "$value": "#8C0B34", "$type": "color" }
+    },
+    "cyan": {
+      "default": { "$value": "#00D9F5", "$type": "color", "$description": "Info, secondary data viz" },
+      "light": { "$value": "#33E3F7", "$type": "color" },
+      "dark": { "$value": "#00B8D4", "$type": "color" }
+    },
+    "chart": {
+      "1": { "$value": "{color.green.default}", "$type": "color" },
+      "2": { "$value": "{color.cyan.default}", "$type": "color" },
+      "3": { "$value": "{color.red.default}", "$type": "color" },
+      "4": { "$value": "{color.text.secondary}", "$type": "color" },
+      "5": { "$value": "{color.green.light}", "$type": "color" }
+    }
+  },
+  "font": {
+    "sans": { "$value": "Space Grotesk", "$type": "fontFamily", "$description": "UI + headings; weights 300–700" },
+    "mono": { "$value": "Space Mono", "$type": "fontFamily", "$description": "Numbers, tickers, hero display; weights 400/700" }
+  },
+  "fontSize": {
+    "body": { "$value": "14px", "$type": "dimension" },
+    "heroSm": { "$value": "28px", "$type": "dimension" },
+    "heroMd": { "$value": "36px", "$type": "dimension" },
+    "heroLg": { "$value": "48px", "$type": "dimension" },
+    "cta": { "$value": "24px", "$type": "dimension" }
+  },
+  "radius": {
+    "base": { "$value": "10px", "$type": "dimension" },
+    "sm": { "$value": "6px", "$type": "dimension" },
+    "md": { "$value": "8px", "$type": "dimension" },
+    "lg": { "$value": "10px", "$type": "dimension" },
+    "xl": { "$value": "14px", "$type": "dimension" }
+  },
+  "chrome": {
+    "navHeight": { "$value": "64px", "$type": "dimension" },
+    "navBlur": { "$value": "12px", "$type": "dimension" }
+  }
+}

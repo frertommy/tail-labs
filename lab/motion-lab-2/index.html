@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAIL.TRADE — Motion Lab II · 20 Animations (2026)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+
+  /* registered custom properties — the 2026 way to animate gradients, blur, angles */
+  @property --bd-angle{ syntax:'<angle>'; inherits:false; initial-value:0deg; }
+  @property --rblur{ syntax:'<length>'; inherits:false; initial-value:0px; }
+  @property --ca{ syntax:'<length>'; inherits:false; initial-value:0px; }
+  @property --spot{ syntax:'<percentage>'; inherits:false; initial-value:0%; }
+
+  :root{
+    --bg:#0C0E12; --surface:#0F1419; --surface2:#1A1F26; --border:#2A3038;
+    --text:#fff; --muted:#6B7280;
+    --lime:#B2ED68; --crimson:#B30F43; --accent:#676FFF;
+    --font:'Space Grotesk',sans-serif; --mono:'Space Mono',monospace;
+  }
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--bg); color:var(--text); font-family:var(--font); overflow-x:hidden; }
+
+  /* NAV */
+  nav{ position:fixed; top:0; left:0; right:0; z-index:200; display:flex; align-items:center; justify-content:space-between;
+       padding:0 40px; height:64px; background:rgba(12,14,18,.85); backdrop-filter:blur(14px); border-bottom:1px solid rgba(42,48,56,.5); }
+  .nav-logo{ display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:14px; letter-spacing:.05em; color:#fff; text-decoration:none; }
+  .nav-badge{ display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:11px; letter-spacing:.12em; color:var(--lime); }
+  .pulse-dot{ width:6px;height:6px;border-radius:50%; background:var(--lime); box-shadow:0 0 8px var(--lime); animation:dotpulse 2s ease-in-out infinite; }
+  @keyframes dotpulse{ 0%,100%{opacity:1} 50%{opacity:.35} }
+  .nav-links{ display:flex; gap:18px; align-items:center; }
+  .nav-links a{ font-family:var(--mono); font-size:11px; letter-spacing:.08em; color:var(--muted); text-decoration:none; }
+  .nav-links a:hover{ color:#fff; }
+  .nav-cta{ background:var(--lime); color:#0C0E12; font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:.1em; padding:9px 20px; border:none; cursor:pointer; }
+
+  /* HERO */
+  .hero{ padding:140px 40px 50px; max-width:1100px; position:relative; }
+  .eyebrow{ display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:11px; letter-spacing:.2em; color:var(--lime); margin-bottom:24px; }
+  .eyebrow-dot{ width:6px;height:6px;border-radius:50%; background:var(--lime); }
+  h1{ font-family:var(--mono); font-weight:700; font-size:clamp(38px,5.5vw,68px); line-height:1.0; letter-spacing:-.02em; text-transform:uppercase; margin-bottom:22px; }
+  h1 em{ font-style:normal; color:var(--lime); }
+  .hero p{ font-size:16px; line-height:1.65; color:rgba(255,255,255,.6); max-width:640px; }
+  .hero .legend{ display:flex; gap:22px; margin-top:28px; flex-wrap:wrap; }
+  .legend span{ font-family:var(--mono); font-size:11px; color:var(--muted); display:flex; align-items:center; gap:7px; }
+  .sw{ width:11px;height:11px;border-radius:2px; }
+
+  /* GALLERY */
+  .gallery{ display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:1px; background:var(--border);
+            border-top:1px solid var(--border); border-bottom:1px solid var(--border); margin-top:30px; }
+  .card{ background:var(--bg); display:flex; flex-direction:column; position:relative; }
+  .stage{ height:230px; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center;
+          background:radial-gradient(120% 100% at 50% 0%, #10141a 0%, var(--bg) 70%); }
+  .cap{ padding:15px 20px 20px; border-top:1px solid var(--border); }
+  .cap-row{ display:flex; align-items:baseline; gap:10px; }
+  .cap-num{ font-family:var(--mono); font-size:11px; color:var(--lime); letter-spacing:.18em; }
+  .cap-tech{ font-family:var(--mono); font-size:9px; color:var(--muted); letter-spacing:.14em; text-transform:uppercase; margin-left:auto; border:1px solid var(--border); padding:3px 7px; border-radius:3px; }
+  .cap-title{ font-family:var(--mono); font-size:13px; font-weight:700; text-transform:uppercase; margin-top:8px; }
+  .cap-desc{ font-size:11.5px; color:var(--muted); line-height:1.55; margin-top:6px; }
+  .cv{ width:100%; height:100%; display:block; }
+
+  /* ── 01 liquid glass ── */
+  .lg-bg{ position:absolute; inset:0; filter:blur(8px); }
+  .lg-bg b{ position:absolute; width:140px; height:140px; border-radius:50%; mix-blend-mode:screen; }
+  .lg-bg b:nth-child(1){ background:var(--lime); left:6%; top:18%; animation:lgb1 7s ease-in-out infinite; }
+  .lg-bg b:nth-child(2){ background:var(--crimson); right:4%; top:34%; animation:lgb2 9s ease-in-out infinite; }
+  .lg-bg b:nth-child(3){ background:var(--accent); left:38%; bottom:0%; animation:lgb3 11s ease-in-out infinite; }
+  @keyframes lgb1{ 0%,100%{transform:translate(0,0)} 50%{transform:translate(50px,24px)} }
+  @keyframes lgb2{ 0%,100%{transform:translate(0,0)} 50%{transform:translate(-44px,18px)} }
+  @keyframes lgb3{ 0%,100%{transform:translate(0,0)} 50%{transform:translate(26px,-26px)} }
+  .glass{ position:relative; z-index:2; width:210px; padding:18px; border-radius:20px;
+     background:rgba(255,255,255,.06); backdrop-filter:blur(14px) saturate(1.6); -webkit-backdrop-filter:blur(14px) saturate(1.6);
+     border:1px solid rgba(255,255,255,.18); box-shadow:0 8px 40px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 6px rgba(255,255,255,.06);
+     animation:glassfloat 6s ease-in-out infinite; }
+  @keyframes glassfloat{ 0%,100%{transform:translateY(-5px)} 50%{transform:translateY(5px)} }
+  .glass .g-top{ display:flex; justify-content:space-between; align-items:center; }
+  .glass .g-sym{ font-family:var(--mono); font-weight:700; font-size:17px; color:#fff; }
+  .glass .g-pill{ font-family:var(--mono); font-size:9px; color:#0C0E12; background:var(--lime); padding:3px 7px; border-radius:20px; }
+  .glass .g-big{ font-family:var(--mono); font-weight:700; font-size:24px; color:#fff; margin-top:14px; }
+  .glass .g-sub{ font-family:var(--mono); font-size:9px; color:rgba(255,255,255,.55); margin-top:3px; }
+
+  /* ── 03 variable font ── */
+  .vtype{ font-family:'Space Grotesk'; font-size:38px; line-height:1; text-align:center; }
+  .vtype span{ display:inline-block; font-variation-settings:'wght' 300; animation:wghtwave 2.6s ease-in-out infinite; }
+  @keyframes wghtwave{ 0%,100%{ font-variation-settings:'wght' 300; transform:translateY(4px); } 50%{ font-variation-settings:'wght' 700; transform:translateY(-4px); } }
+
+  /* ── 04 glow border (@property angle) ── */
+  .glowcard{ position:relative; width:200px; height:120px; border-radius:14px; background:var(--surface2);
+     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+  .glowcard::before{ content:''; position:absolute; inset:-2px; border-radius:16px; padding:2px;
+     background:conic-gradient(from var(--bd-angle), var(--lime), var(--accent), var(--crimson), var(--lime));
+     -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+     mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite:exclude;
+     animation:spinangle 4s linear infinite; }
+  @keyframes spinangle{ to{ --bd-angle:360deg; } }
+  .glowcard .gc-l{ font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:.2em; }
+  .glowcard .gc-v{ font-family:var(--mono); font-weight:700; font-size:26px; color:#fff; }
+
+  /* ── 05 goo / metaballs ── */
+  .goo{ width:100%; height:100%; filter:url(#goo); position:relative; }
+  .goo b{ position:absolute; border-radius:50%; background:var(--lime); }
+  .goo b:nth-child(1){ width:46px;height:46px; left:36%; top:38%; animation:gm1 4s ease-in-out infinite; }
+  .goo b:nth-child(2){ width:32px;height:32px; left:46%; top:42%; animation:gm2 3.4s ease-in-out infinite; }
+  .goo b:nth-child(3){ width:24px;height:24px; left:50%; top:48%; animation:gm3 4.6s ease-in-out infinite; }
+  @keyframes gm1{ 0%,100%{transform:translate(-60px,0)} 50%{transform:translate(20px,-30px)} }
+  @keyframes gm2{ 0%,100%{transform:translate(60px,10px)} 50%{transform:translate(-30px,30px)} }
+  @keyframes gm3{ 0%,100%{transform:translate(30px,-40px)} 50%{transform:translate(-50px,20px)} }
+
+  /* ── 09 film grain ── */
+  .grain-stage{ background:linear-gradient(135deg, rgba(178,237,104,.5), rgba(103,111,255,.4) 50%, rgba(179,15,67,.5)); position:relative; }
+  .grain-stage .gr{ position:absolute; inset:0; mix-blend-mode:overlay; opacity:.55; }
+  .grain-label{ position:relative; z-index:2; font-family:var(--mono); font-weight:700; letter-spacing:.2em; color:#0C0E12; font-size:18px; mix-blend-mode:hard-light; }
+
+  /* ── 10 blur reveal (@property blur) ── */
+  .blurrev{ font-family:var(--mono); font-weight:700; font-size:30px; color:#fff; filter:blur(var(--rblur));
+     letter-spacing:calc(var(--rblur) * .3); animation:blurrev 3.6s ease-in-out infinite; }
+  @keyframes blurrev{ 0%{ --rblur:18px; opacity:0 } 30%{ --rblur:0px; opacity:1 } 68%{ --rblur:0px; opacity:1 } 100%{ --rblur:18px; opacity:0 } }
+
+  /* ── 11 spring chip linear() ── */
+  .springwrap{ display:flex; flex-direction:column; gap:14px; align-items:center; }
+  .toggle{ width:120px; height:46px; border-radius:46px; background:var(--surface2); border:1px solid var(--border); position:relative; cursor:pointer; }
+  .toggle .knob{ position:absolute; top:4px; left:4px; width:38px; height:38px; border-radius:50%; background:var(--lime);
+     transition:transform .7s linear(0,.2 4%,.66 12%,1.12 22%,.98 32%,1.04 44%,.99 60%,1.01 76%,1); }
+  .toggle.on .knob{ transform:translateX(74px); background:var(--crimson); }
+  .toggle .tl{ position:absolute; top:50%; transform:translateY(-50%); font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:.1em; }
+  .toggle .tl.l{ left:14px; color:var(--lime); } .toggle .tl.r{ right:12px; color:var(--muted); }
+  .toggle.on .tl.l{ color:var(--muted); } .toggle.on .tl.r{ color:var(--crimson); }
+  .springwrap .hint{ font-family:var(--mono); font-size:10px; color:var(--muted); }
+
+  /* ── 12 spotlight ── */
+  .spot{ width:230px; height:140px; border-radius:14px; border:1px solid var(--border); position:relative; overflow:hidden;
+     background:var(--surface); padding:18px; }
+  .spot::before{ content:''; position:absolute; inset:0; opacity:.0; transition:opacity .3s;
+     background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%), rgba(178,237,104,.18), transparent 60%); }
+  .spot:hover::before{ opacity:1; }
+  .spot::after{ content:''; position:absolute; inset:-1px; border-radius:14px; padding:1px; pointer-events:none;
+     background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%), var(--lime), transparent 45%);
+     -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; opacity:.0; transition:opacity .3s; }
+  .spot:hover::after{ opacity:.7; }
+  .spot .s-h{ font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:.2em; }
+  .spot .s-b{ font-family:var(--mono); font-weight:700; font-size:18px; color:#fff; margin-top:8px; position:relative; z-index:2; }
+  .spot .s-d{ font-size:11px; color:var(--muted); margin-top:6px; line-height:1.5; }
+
+  /* ── 13 chromatic aberration ── */
+  .chroma{ position:relative; font-family:var(--mono); font-weight:700; font-size:34px; letter-spacing:.04em; cursor:pointer; --ca:1px; transition:--ca .3s; }
+  .chroma:hover{ --ca:5px; }
+  .chroma .base{ color:#fff; }
+  .chroma span{ position:absolute; left:0; top:0; mix-blend-mode:screen; }
+  .chroma .r{ color:#ff2d6e; transform:translate(calc(var(--ca) * -1), calc(var(--ca) * .4)); }
+  .chroma .g{ color:var(--lime);   transform:translate(0, calc(var(--ca) * -.6)); }
+  .chroma .b{ color:var(--accent); transform:translate(var(--ca), calc(var(--ca) * .5)); }
+
+  /* ── 14 scroll-velocity marquee ── */
+  .velm{ width:130%; overflow:hidden; }
+  .velm .vtrack{ display:inline-block; white-space:nowrap; font-family:var(--mono); font-weight:700; font-size:26px; color:var(--lime); will-change:transform; }
+
+  /* ── 16 scroll-driven (view-timeline) ── */
+  .vt{ width:80%; display:flex; flex-direction:column; gap:12px; }
+  .vt-row{ display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:11px; color:var(--muted); }
+  .vt-row .lbl{ width:34px; }
+  .vt-bar{ height:12px; flex:1; border-radius:6px; transform-origin:left; transform:scaleX(0);
+     animation:vtfill linear both; animation-timeline:view(); animation-range:entry 0% cover 45%; }
+  @keyframes vtfill{ from{ transform:scaleX(0) } to{ transform:scaleX(1) } }
+
+  /* ── 18 spring counter ── */
+  .spcount{ font-family:var(--mono); font-weight:700; font-size:40px; color:var(--lime); }
+  .spcount-sub{ position:absolute; bottom:34px; font-family:var(--mono); font-size:11px; color:var(--muted); }
+
+  /* ── 19 elastic letters ── */
+  .elastic{ font-family:var(--mono); font-weight:700; font-size:34px; letter-spacing:.06em; color:#fff; cursor:default; }
+  .elastic span{ display:inline-block; will-change:transform; }
+
+  footer{ padding:50px 40px; text-align:center; border-top:1px solid var(--border); }
+  footer .fl{ font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:.1em; }
+  footer .fl a{ color:var(--lime); text-decoration:none; }
+  @media(max-width:600px){ nav{padding:0 18px} .nav-links{display:none} .hero{padding:120px 20px 40px} }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="../motion-lab/">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2L14.09 8.26L20.78 9.27L16.07 13.86L17.18 20.52L12 17.77L6.82 20.52L7.93 13.86L3.22 9.27L9.91 8.26L12 2Z" fill="#fff"/></svg>
+    TAIL.TRADE
+  </a>
+  <div class="nav-links">
+    <a href="../motion-lab/">← LAB I</a>
+    <div class="nav-badge"><div class="pulse-dot"></div>MOTION LAB II</div>
+  </div>
+  <button class="nav-cta">LAUNCH APP →</button>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow"><div class="eyebrow-dot"></div>TAIL.TRADE MOTION LAB · VOL. II</div>
+  <h1>20 MORE.<br><em>ACTUALLY 2026.</em></h1>
+  <p>The bleeding edge, in our system: WebGL shader gradients, Apple-style liquid glass, variable-font kinetics, <code>@property</code>-driven blur and gradient borders, <code>linear()</code> springs, native scroll-driven motion, gooey SVG filters, flow fields and dithering. No libraries — just the platform at full tilt. Hover the interactive ones; scroll to trigger the native ones.</p>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--lime)"></i>LONG / CONFIRM</span>
+    <span><i class="sw" style="background:var(--crimson)"></i>SHORT / RISK</span>
+    <span><i class="sw" style="background:var(--accent)"></i>ACCENT</span>
+  </div>
+</section>
+
+<section class="gallery" id="gallery"></section>
+
+<footer>
+  <div class="fl">TAIL.TRADE MOTION LAB II · 20 components · platform-native, zero libraries · <a href="../motion-lab/">← back to Lab I</a> · <a href="../../brandbook/">brand book</a></div>
+</footer>
+
+<!-- SVG filters: goo + grain -->
+<svg width="0" height="0" style="position:absolute">
+  <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g"/><feBlend in="SourceGraphic" in2="g"/></filter>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="3" stitchTiles="stitch"><animate attributeName="seed" from="1" to="14" dur="0.7s" repeatCount="indefinite" calcMode="discrete"/></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter>
+  <filter id="blobf"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.016" numOctaves="2" seed="5" result="n"><animate attributeName="baseFrequency" dur="14s" values="0.012 0.016;0.02 0.01;0.012 0.016" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="36" xChannelSelector="R" yChannelSelector="G"/></filter>
+</svg>
+
+<script>
+/* ════════════════════════════════════════════════════════
+   CARD DEFINITIONS
+   ════════════════════════════════════════════════════════ */
+const CARDS = [
+  { n:'01', t:'LIQUID GLASS', tech:'backdrop-filter · 2025', d:'Apple-style liquid glass — a frosted, floating position card refracting the colour beneath it. Blur, saturate, specular edge.',
+    html:`<div class="lg-bg"><b></b><b></b><b></b></div>
+      <div class="glass"><div class="g-top"><span class="g-sym">NYY</span><span class="g-pill">LONG 10×</span></div>
+        <div class="g-big">+$1,240.50</div><div class="g-sub">ENTRY $221.00 · MARK $234.50</div></div>` },
+
+  { n:'02', t:'MESH GRADIENT', tech:'WebGL · GLSL', d:'A live fragment-shader mesh gradient — domain-warped lime, crimson and indigo flowing on the GPU. The signature 2026 backdrop.',
+    html:`<canvas class="cv" id="sh-mesh"></canvas>` },
+
+  { n:'03', t:'VARIABLE TYPE', tech:'variable font · wght', d:'Kinetic typography on a true variable font — the weight axis waves across the letters, no swaps, no images. Pure font interpolation.',
+    html:`<div class="vtype" id="vtype"></div>` },
+
+  { n:'04', t:'GLOW BORDER', tech:'@property · conic', d:'A registered <angle> custom property sweeping a conic-gradient border. The animated glow-edge card, done the platform-native way.',
+    html:`<div class="glowcard"><span class="gc-l">LEVERAGE</span><span class="gc-v">30×</span></div>` },
+
+  { n:'05', t:'GOOEY METABALLS', tech:'SVG filter · goo', d:'Blobs that merge and split like mercury — a Gaussian-blur + colour-matrix goo filter. Organic, liquid, alive.',
+    html:`<div class="goo"><b></b><b></b><b></b></div>` },
+
+  { n:'06', t:'FLOW FIELD', tech:'Canvas · generative', d:'Thousands of particles streaming along a noise flow-field, leaving lime light trails. Generative motion, recomputed every frame.',
+    html:`<canvas class="cv" id="flow"></canvas>` },
+
+  { n:'07', t:'REPEL GRID', tech:'Canvas · pointer', d:'A grid of nodes that flee your cursor and spring back. Interaction made physical — move the pointer across it.',
+    html:`<canvas class="cv" id="repel"></canvas>` },
+
+  { n:'08', t:'DITHERED GRADIENT', tech:'Canvas · Bayer', d:'A flowing gradient crushed to two brand colours through ordered (Bayer) dithering — the retro-future texture all over 2026.',
+    html:`<canvas class="cv" id="dither"></canvas>` },
+
+  { n:'09', t:'FILM GRAIN', tech:'SVG · feTurbulence', d:'Animated fractal-noise grain over a brand gradient — the tactile, slightly-analog finish on premium dark UIs.',
+    html:`<div class="grain-stage" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+      <svg class="gr" width="100%" height="100%"><rect width="100%" height="100%" filter="url(#grain)"/></svg>
+      <span class="grain-label">EVERY EDGE</span></div>` },
+
+  { n:'10', t:'BLUR REVEAL', tech:'@property · blur', d:'Type that resolves out of a soft blur with letter-spacing easing in — animatable blur via a registered <length>. Calm, cinematic.',
+    html:`<div class="blurrev">LONG ARSENAL</div>` },
+
+  { n:'11', t:'SPRING TOGGLE', tech:'CSS linear() · spring', d:'A LONG/SHORT switch with real spring physics — the new linear() easing function bouncing the knob. Pure CSS, no JS spring lib.',
+    html:`<div class="springwrap"><div class="toggle" id="toggle"><span class="tl l">L</span><span class="tl r">S</span><div class="knob"></div></div><span class="hint">click · CSS linear() spring</span></div>` },
+
+  { n:'12', t:'SPOTLIGHT CARD', tech:'pointer · radial mask', d:'The cursor lights a radial spotlight and traces a glowing border — the Linear/Vercel card, on brand. Hover to light it.',
+    html:`<div class="spot" id="spot"><div class="s-h">PARLAY</div><div class="s-b">NYY × LAD × HOU</div><div class="s-d">3-leg · +480% if all long hit</div></div>` },
+
+  { n:'13', t:'CHROMATIC SPLIT', tech:'blend · @property', d:'RGB channels separating into lime / magenta / indigo fringes, widening on hover via an animatable length. Glassy, optical, modern.',
+    html:`<div class="chroma" id="chroma"><span class="r">PUMP IT</span><span class="g">PUMP IT</span><span class="b">PUMP IT</span><span class="base">PUMP IT</span></div>` },
+
+  { n:'14', t:'VELOCITY MARQUEE', tech:'JS · scroll inertia', d:'A ticker whose speed and skew are driven by your scroll velocity — scroll the page and watch it surge and lean. Inertia as motion.',
+    html:`<div class="velm"><span class="vtrack" id="vtrack"></span></div>` },
+
+  { n:'15', t:'LIQUID BLOB', tech:'SVG · displacement', d:'A single organic shape endlessly morphing through a turbulence displacement map — a living, liquid logo mark in lime.',
+    html:`<svg width="170" height="170" viewBox="0 0 170 170"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B2ED68"/><stop offset="1" stop-color="#5fae3a"/></linearGradient></defs><g filter="url(#blobf)"><circle cx="85" cy="85" r="52" fill="url(#bg)"/></g></svg>` },
+
+  { n:'16', t:'SCROLL-DRIVEN', tech:'view-timeline · CSS', d:'Bars that fill based purely on this card\'s scroll position — native scroll-driven animation, zero JavaScript. Scroll to drive it.',
+    html:`<div class="vt">
+      <div class="vt-row"><span class="lbl up">NYY</span><div class="vt-bar" style="background:var(--lime)"></div></div>
+      <div class="vt-row"><span class="lbl up">LAD</span><div class="vt-bar" style="background:var(--lime);animation-range:entry 0% cover 55%"></div></div>
+      <div class="vt-row"><span class="lbl dn">BOS</span><div class="vt-bar" style="background:var(--crimson);animation-range:entry 0% cover 35%"></div></div>
+      <div class="vt-row"><span class="lbl dn">SF</span><div class="vt-bar" style="background:var(--crimson);animation-range:entry 0% cover 50%"></div></div>
+    </div>` },
+
+  { n:'17', t:'AURORA SHADER', tech:'WebGL · fbm', d:'Northern-lights ribbons woven from fractal Brownian noise on the GPU — flowing brand light, never the same frame twice.',
+    html:`<canvas class="cv" id="sh-aurora"></canvas>` },
+
+  { n:'18', t:'SPRING COUNTER', tech:'JS · spring physics', d:'A P&L number that springs to its target and gently overshoots — velocity-based physics, not a linear tween. Settles like the real thing.',
+    html:`<div class="spcount" id="spcount">+$0</div><div class="spcount-sub">UNREALISED P&L · 10× LONG</div>` },
+
+  { n:'19', t:'ELASTIC LETTERS', tech:'JS · per-letter spring', d:'Each letter flees the cursor on its own spring and snaps home — kinetic, tactile wordplay. Sweep your pointer through it.',
+    html:`<div class="elastic" id="elastic"></div>` },
+
+  { n:'20', t:'WARP TUNNEL', tech:'Canvas · 3D warp', d:'A hyperspace jump into the market — streaks accelerating out of the vanishing point. Fire it on every launch.',
+    html:`<canvas class="cv" id="warp"></canvas>` },
+];
+
+const gallery=document.getElementById('gallery');
+gallery.innerHTML=CARDS.map(c=>`
+  <figure class="card">
+    <div class="stage">${c.html}</div>
+    <figcaption class="cap">
+      <div class="cap-row"><span class="cap-num">${c.n}</span><span class="cap-tech">${c.tech}</span></div>
+      <div class="cap-title">${c.t}</div>
+      <div class="cap-desc">${c.d}</div>
+    </figcaption>
+  </figure>`).join('');
+
+/* ════════════════════════════════════════════════════════
+   helpers
+   ════════════════════════════════════════════════════════ */
+function onVisible(el, cb){ new IntersectionObserver(es=>es.forEach(e=>cb(e.isIntersecting)),{threshold:.05}).observe(el); }
+
+/* raw-WebGL fullscreen-triangle shader runner (no libraries) */
+function runShader(canvas, fragBody){
+  const gl = canvas.getContext('webgl', {preserveDrawingBuffer:true, alpha:true, antialias:true});
+  if(!gl){ return; }
+  const vs=`attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
+  const fs=`precision highp float;uniform float uTime;uniform vec2 uRes;uniform vec2 uMouse;\n`+fragBody;
+  function sh(t,s){ const o=gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o);
+    if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)) console.error('shader',gl.getShaderInfoLog(o)); return o; }
+  const pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(pr); gl.useProgram(pr);
+  const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const lp=gl.getAttribLocation(pr,'p'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
+  const uT=gl.getUniformLocation(pr,'uTime'),uR=gl.getUniformLocation(pr,'uRes'),uM=gl.getUniformLocation(pr,'uMouse');
+  let mouse=[.5,.5];
+  canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();mouse=[(e.clientX-r.left)/r.width,1.-(e.clientY-r.top)/r.height];});
+  function size(){ const r=canvas.getBoundingClientRect(); const dpr=Math.min(devicePixelRatio,2); canvas.width=Math.max(1,r.width*dpr); canvas.height=Math.max(1,r.height*dpr); gl.viewport(0,0,canvas.width,canvas.height); }
+  size(); window.addEventListener('resize',size);
+  let running=false,raf,t0=performance.now();
+  function draw(){ gl.uniform1f(uT,(performance.now()-t0)/1000); gl.uniform2f(uR,canvas.width,canvas.height); gl.uniform2f(uM,mouse[0],mouse[1]); gl.drawArrays(gl.TRIANGLES,0,3); }
+  draw();
+  onVisible(canvas, v=>{ if(v&&!running){running=true;(function l(){ if(!running)return; raf=requestAnimationFrame(l); draw(); })();} else if(!v){running=false;cancelAnimationFrame(raf);} });
+}
+
+/* ── 02 mesh gradient ── */
+runShader(document.getElementById('sh-mesh'), `
+void main(){
+  vec2 uv=gl_FragCoord.xy/uRes.xy;
+  vec2 p=uv*2.-1.; p.x*=uRes.x/uRes.y;
+  float t=uTime*0.28;
+  float n=sin(p.x*1.6+t)+sin(p.y*1.8-t*1.1)+sin((p.x+p.y)*1.3+t*0.7)+0.6*sin(length(p)*3.0-t*1.4);
+  n=n*0.18+0.5;
+  float m=0.4+0.6*sin(t+uMouse.x*3.14);
+  vec3 dark=vec3(0.047,0.055,0.07), lime=vec3(0.70,0.93,0.41), crim=vec3(0.70,0.06,0.26), ind=vec3(0.40,0.44,1.0);
+  vec3 col=mix(dark,lime,smoothstep(0.15,0.6,n));
+  col=mix(col,crim,smoothstep(0.55,0.9,n)*0.75);
+  col=mix(col,ind,smoothstep(0.78,1.05,n)*0.55*m);
+  col*=1.0-0.45*length(uv-0.5);
+  gl_FragColor=vec4(col,1.0);
+}`);
+
+/* ── 17 aurora shader ── */
+runShader(document.getElementById('sh-aurora'), `
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  float a=hash(i),b=hash(i+vec2(1,0)),c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));
+  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p*=2.;a*=.5;}return v;}
+void main(){
+  vec2 uv=gl_FragCoord.xy/uRes.xy;
+  float t=uTime*0.18;
+  vec3 col=vec3(0.035,0.045,0.06);
+  for(int i=0;i<3;i++){
+    float fi=float(i);
+    float yc=0.5+(fi-1.0)*0.16;
+    float wob=0.10*sin(uv.x*3.0+t*2.0+fi*1.9)+0.10*fbm(vec2(uv.x*2.2+t,fi*3.0));
+    float band=smoothstep(0.10,0.0,abs(uv.y-yc-wob));
+    vec3 c= fi<0.5?vec3(0.70,0.93,0.41): fi<1.5?vec3(0.40,0.44,1.0):vec3(0.78,0.10,0.30);
+    col+=c*band*(0.5+0.5*fbm(vec2(uv.x*5.0-t*2.0,uv.y*5.0)));
+  }
+  col*=1.0-0.4*length(uv-vec2(0.5,0.6));
+  gl_FragColor=vec4(col,1.0);
+}`);
+
+/* ── 03 variable type ── */
+(function(){
+  const el=document.getElementById('vtype'); const word='TAIL.TRADE';
+  el.innerHTML=[...word].map((ch,i)=>`<span style="animation-delay:${i*0.12}s">${ch}</span>`).join('');
+})();
+
+/* ── 06 flow field ── */
+(function(){
+  const cv=document.getElementById('flow'),ctx=cv.getContext('2d'); let W,H,ps=[],run=false,raf;
+  function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio,2);cv.width=r.width*d;cv.height=r.height*d;W=r.width;H=r.height;ctx.setTransform(d,0,0,d,0,0);
+    if(!ps.length)for(let i=0;i<160;i++)ps.push({x:Math.random()*W,y:Math.random()*H});}
+  function field(x,y,t){ return Math.sin(x*0.012+t)+Math.cos(y*0.014-t*0.8)+0.5*Math.sin((x+y)*0.01+t*0.5); }
+  let t=0; function draw(){ t+=0.005; ctx.fillStyle='rgba(12,14,18,0.12)'; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(178,237,104,0.55)'; ctx.lineWidth=1.1;
+    ps.forEach(p=>{ const a=field(p.x,p.y,t)*Math.PI; const nx=p.x+Math.cos(a)*1.6, ny=p.y+Math.sin(a)*1.6;
+      ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(nx,ny); ctx.stroke(); p.x=nx; p.y=ny;
+      if(p.x<0||p.x>W||p.y<0||p.y>H){p.x=Math.random()*W;p.y=Math.random()*H;} }); }
+  size(); ctx.fillStyle='#0C0E12'; ctx.fillRect(0,0,W,H); draw(); window.addEventListener('resize',size);
+  onVisible(cv,v=>{ if(v&&!run){run=true;(function l(){if(!run)return;raf=requestAnimationFrame(l);draw();})();} else if(!v){run=false;cancelAnimationFrame(raf);} });
+})();
+
+/* ── 07 repel grid ── */
+(function(){
+  const cv=document.getElementById('repel'),ctx=cv.getContext('2d'); let W,H,run=false,raf,nodes=[],mx=-999,my=-999;
+  function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio,2);cv.width=r.width*d;cv.height=r.height*d;W=r.width;H=r.height;ctx.setTransform(d,0,0,d,0,0);
+    nodes=[]; const gap=26; for(let x=gap;x<W;x+=gap)for(let y=gap;y<H;y+=gap)nodes.push({ox:x,oy:y,x,y}); }
+  cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;});
+  cv.addEventListener('pointerleave',()=>{mx=my=-999;});
+  function draw(){ ctx.clearRect(0,0,W,H);
+    nodes.forEach(n=>{ const dx=n.x-mx,dy=n.y-my,dist=Math.hypot(dx,dy);
+      if(dist<70){ const f=(70-dist)/70; n.x+=dx/dist*f*6; n.y+=dy/dist*f*6; }
+      n.x+=(n.ox-n.x)*0.12; n.y+=(n.oy-n.y)*0.12;
+      const d2=Math.hypot(n.x-mx,n.y-my); const lit=d2<70;
+      ctx.beginPath(); ctx.arc(n.x,n.y,lit?2.6:1.5,0,7); ctx.fillStyle=lit?'#B2ED68':'rgba(107,114,128,0.6)'; ctx.fill(); }); }
+  size(); draw(); window.addEventListener('resize',size);
+  onVisible(cv,v=>{ if(v&&!run){run=true;(function l(){if(!run)return;raf=requestAnimationFrame(l);draw();})();} else if(!v){run=false;cancelAnimationFrame(raf);} });
+})();
+
+/* ── 08 dithered gradient ── */
+(function(){
+  const cv=document.getElementById('dither'),ctx=cv.getContext('2d'); let W,H,run=false,raf;
+  const bayer=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]]; // 4x4 ordered
+  function size(){const r=cv.getBoundingClientRect();cv.width=Math.floor(r.width/3);cv.height=Math.floor(r.height/3);W=cv.width;H=cv.height;
+    cv.style.imageRendering='pixelated';}
+  let t=0; function draw(){ t+=0.02; const img=ctx.createImageData(W,H);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      let v=0.5+0.5*Math.sin(x*0.06+t)+0.4*Math.sin(y*0.05-t*0.7); v=v/1.4;
+      const th=(bayer[y%4][x%4]+0.5)/16; const on=v>th;
+      const i=(y*W+x)*4;
+      if(on){ img.data[i]=178; img.data[i+1]=237; img.data[i+2]=104; }
+      else { img.data[i]=12; img.data[i+1]=14; img.data[i+2]=18; }
+      img.data[i+3]=255; }
+    ctx.putImageData(img,0,0); }
+  size(); draw(); window.addEventListener('resize',size);
+  onVisible(cv,v=>{ if(v&&!run){run=true;(function l(){if(!run)return;raf=requestAnimationFrame(l);draw();})();} else if(!v){run=false;cancelAnimationFrame(raf);} });
+})();
+
+/* ── 11 spring toggle ── */
+(function(){ const t=document.getElementById('toggle'); let on=false;
+  const flip=()=>{on=!on;t.classList.toggle('on',on);}; t.addEventListener('click',flip); setInterval(flip,2800); })();
+
+/* ── 12 spotlight ── */
+(function(){ const s=document.getElementById('spot');
+  s.addEventListener('pointermove',e=>{const r=s.getBoundingClientRect();s.style.setProperty('--mx',(e.clientX-r.left)+'px');s.style.setProperty('--my',(e.clientY-r.top)+'px');}); })();
+
+/* ── 14 velocity marquee ── */
+(function(){
+  const track=document.getElementById('vtrack');
+  track.textContent=('  NYY +2.31%   LAD +4.15%   HOU +1.22%   ATL +3.07%   PHI +1.88%  ').repeat(4);
+  let off=0, vel=0, base=0.6;
+  addEventListener('wheel',e=>{ vel+=e.deltaY*0.06; }, {passive:true});
+  addEventListener('scroll',()=>{ vel+=4; });
+  let run=false,raf;
+  function loop(){ if(!run)return; raf=requestAnimationFrame(loop);
+    vel*=0.92; const sp=base+Math.min(Math.abs(vel),40); off-=sp;
+    const w=track.scrollWidth/2; if(-off>=w)off+=w; if(off>0)off-=w;
+    const skew=Math.max(-14,Math.min(14, vel*0.3));
+    track.style.transform=`translateX(${off}px) skewX(${skew}deg)`; }
+  onVisible(track,v=>{ if(v&&!run){run=true;raf=requestAnimationFrame(loop);} else if(!v){run=false;cancelAnimationFrame(raf);} });
+})();
+
+/* ── 18 spring counter ── */
+(function(){
+  const el=document.getElementById('spcount'); const target=1240.5;
+  let run=false,raf,x=0,v=0;
+  function reset(){ x=0; v=0; }
+  function loop(){ if(!run)return; raf=requestAnimationFrame(loop);
+    const k=0.06, damp=0.82; v+=(target-x)*k; v*=damp; x+=v;
+    el.textContent='+$'+x.toLocaleString('en-US',{maximumFractionDigits:0});
+    if(Math.abs(target-x)<0.5 && Math.abs(v)<0.5){ el.textContent='+$'+target.toLocaleString('en-US',{maximumFractionDigits:0}); }
+  }
+  onVisible(el,vis=>{ if(vis&&!run){run=true;reset();raf=requestAnimationFrame(loop); setInterval(()=>{reset();},4200);} else if(!vis){run=false;cancelAnimationFrame(raf);} });
+})();
+
+/* ── 19 elastic letters ── */
+(function(){
+  const el=document.getElementById('elastic'); const word='TAIL.TRADE';
+  el.innerHTML=[...word].map(c=>`<span>${c==='.'?'.':c}</span>`).join('');
+  const sp=[...el.querySelectorAll('span')].map(s=>({el:s,x:0,y:0,vx:0,vy:0}));
+  let mx=-999,my=-999,run=false,raf;
+  el.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;});
+  el.addEventListener('pointerleave',()=>{mx=my=-999;});
+  function loop(){ if(!run)return; raf=requestAnimationFrame(loop);
+    sp.forEach(o=>{ const r=o.el.getBoundingClientRect(); const cx=r.left+r.width/2, cy=r.top+r.height/2;
+      const dx=cx-mx, dy=cy-my, dist=Math.hypot(dx,dy);
+      let fx=0,fy=0; if(dist<90){ const f=(90-dist)/90*26; fx=dx/dist*f; fy=dy/dist*f; }
+      o.vx+=(fx-o.x)*0.2; o.vy+=(fy-o.y)*0.2; o.vx*=0.7; o.vy*=0.7; o.x+=o.vx; o.y+=o.vy;
+      o.el.style.transform=`translate(${o.x}px,${o.y}px)`; }); }
+  onVisible(el,v=>{ if(v&&!run){run=true;raf=requestAnimationFrame(loop);} else if(!v){run=false;cancelAnimationFrame(raf);} });
+})();
+
+/* ── 20 warp tunnel ── */
+(function(){
+  const cv=document.getElementById('warp'),ctx=cv.getContext('2d'); let W,H,run=false,raf,st=[];
+  function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio,2);cv.width=r.width*d;cv.height=r.height*d;W=r.width;H=r.height;ctx.setTransform(d,0,0,d,0,0);
+    if(!st.length)for(let i=0;i<140;i++)st.push(reset({}));}
+  function reset(s){ s.a=Math.random()*Math.PI*2; s.z=Math.random()*1+0.02; s.sp=0.006+Math.random()*0.02; s.up=Math.random()>0.35; return s; }
+  function draw(){ ctx.fillStyle='rgba(12,14,18,0.35)'; ctx.fillRect(0,0,W,H); const cx=W/2,cy=H/2;
+    st.forEach(s=>{ const pz=s.z; s.z-=s.sp; if(s.z<=0.02){reset(s);s.z=1;}
+      const r1=(1/s.z)*16, r2=(1/(s.z+s.sp))*16;
+      const x1=cx+Math.cos(s.a)*r1, y1=cy+Math.sin(s.a)*r1, x2=cx+Math.cos(s.a)*r2, y2=cy+Math.sin(s.a)*r2;
+      ctx.strokeStyle=s.up?'rgba(178,237,104,'+(1-s.z)+')':'rgba(179,15,67,'+(1-s.z)+')';
+      ctx.lineWidth=(1-s.z)*2.4; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }); }
+  size(); ctx.fillStyle='#0C0E12'; ctx.fillRect(0,0,W,H); draw(); window.addEventListener('resize',size);
+  onVisible(cv,v=>{ if(v&&!run){run=true;(function l(){if(!run)return;raf=requestAnimationFrame(l);draw();})();} else if(!v){run=false;cancelAnimationFrame(raf);} });
+})();
+</script>
+</body>
+</html>

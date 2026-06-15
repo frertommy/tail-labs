@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAIL.TRADE — Motion Lab III · Brand in Motion (2026)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+  @property --shine{ syntax:'<percentage>'; inherits:false; initial-value:-30%; }
+  @property --gp{ syntax:'<percentage>'; inherits:false; initial-value:0%; }
+  :root{
+    --bg:#0C0E12; --surface:#0F1419; --surface2:#1A1F26; --border:#2A3038;
+    --text:#fff; --muted:#6B7280;
+    --lime:#B2ED68; --crimson:#B30F43; --accent:#676FFF; --teal:#3ad6c0;
+    --font:'Space Grotesk',sans-serif; --mono:'Space Mono',monospace;
+  }
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--bg); color:var(--text); font-family:var(--font); overflow-x:hidden; }
+  nav{ position:fixed; top:0; left:0; right:0; z-index:200; display:flex; align-items:center; justify-content:space-between; padding:0 40px; height:64px; background:rgba(12,14,18,.85); backdrop-filter:blur(14px); border-bottom:1px solid rgba(42,48,56,.5); }
+  .nav-logo{ display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:14px; letter-spacing:.05em; color:#fff; text-decoration:none; }
+  .nav-links{ display:flex; gap:16px; align-items:center; }
+  .nav-links a{ font-family:var(--mono); font-size:11px; letter-spacing:.08em; color:var(--muted); text-decoration:none; } .nav-links a:hover{ color:#fff; }
+  .nav-badge{ display:flex; align-items:center; gap:7px; font-family:var(--mono); font-size:11px; letter-spacing:.12em; color:var(--lime); }
+  .pulse-dot{ width:6px;height:6px;border-radius:50%; background:var(--lime); box-shadow:0 0 8px var(--lime); animation:dotpulse 2s ease-in-out infinite; }
+  @keyframes dotpulse{ 0%,100%{opacity:1} 50%{opacity:.35} }
+  .nav-cta{ background:var(--lime); color:#0C0E12; font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:.1em; padding:9px 18px; border:none; cursor:pointer; }
+  .hero{ padding:140px 40px 40px; max-width:1100px; }
+  .eyebrow{ display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:11px; letter-spacing:.2em; color:var(--lime); margin-bottom:22px; }
+  .eyebrow-dot{ width:6px;height:6px;border-radius:50%; background:var(--lime); }
+  h1{ font-family:var(--mono); font-weight:700; font-size:clamp(36px,5.2vw,64px); line-height:1.0; letter-spacing:-.02em; text-transform:uppercase; margin-bottom:20px; }
+  h1 em{ font-style:normal; color:var(--lime); }
+  .hero p{ font-size:15.5px; line-height:1.65; color:rgba(255,255,255,.62); max-width:660px; }
+  .hero .src{ margin-top:20px; font-family:var(--mono); font-size:10.5px; color:var(--muted); line-height:1.8; }
+  .hero .src b{ color:var(--lime); font-weight:400; }
+  .gallery{ display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:1px; background:var(--border); border-top:1px solid var(--border); border-bottom:1px solid var(--border); margin-top:30px; }
+  .card{ background:var(--bg); display:flex; flex-direction:column; }
+  .stage{ height:240px; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; background:radial-gradient(120% 100% at 50% 0%, #10141a 0%, var(--bg) 70%); }
+  .cap{ padding:15px 20px 20px; border-top:1px solid var(--border); }
+  .cap-row{ display:flex; align-items:baseline; gap:10px; }
+  .cap-num{ font-family:var(--mono); font-size:11px; color:var(--lime); letter-spacing:.18em; }
+  .cap-tech{ font-family:var(--mono); font-size:9px; color:var(--muted); letter-spacing:.14em; text-transform:uppercase; margin-left:auto; border:1px solid var(--border); padding:3px 7px; border-radius:3px; }
+  .cap-title{ font-family:var(--mono); font-size:13px; font-weight:700; text-transform:uppercase; margin-top:8px; }
+  .cap-desc{ font-size:11.5px; color:var(--muted); line-height:1.55; margin-top:6px; }
+  .cv{ width:100%; height:100%; display:block; }
+
+  /* 01 logo assembly */
+  .la-svg{ width:120px; overflow:visible; }
+  .la-spark{ fill:none; stroke:var(--lime); stroke-width:3; stroke-dasharray:1; stroke-dashoffset:1; animation:ladraw 4s ease-in-out infinite; filter:drop-shadow(0 0 6px rgba(178,237,104,.5)); }
+  @keyframes ladraw{ 0%{stroke-dashoffset:1;fill:rgba(178,237,104,0)} 40%{stroke-dashoffset:0;fill:rgba(178,237,104,0)} 55%{fill:rgba(178,237,104,1)} 85%{fill:rgba(178,237,104,1);opacity:1} 96%{opacity:0} 100%{stroke-dashoffset:1;opacity:1} }
+  .la-word{ font-family:var(--mono); font-weight:700; font-size:18px; letter-spacing:.08em; margin-top:12px; }
+  .la-word span{ display:inline-block; opacity:0; animation:lalett .5s ease-out forwards; }
+
+  /* 03 mark<->wordmark */
+  .mw{ position:relative; height:80px; width:220px; }
+  .mw .frame{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:10px; }
+  .mw .mk{ font-family:var(--mono); }
+
+  /* 04 brand wipe */
+  .bw{ position:relative; width:230px; height:130px; border-radius:10px; overflow:hidden; }
+  .bw .f{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-weight:700; }
+  .bw .fa{ background:var(--surface2); color:#fff; font-size:15px; letter-spacing:.1em; }
+  .bw .fb{ background:var(--lime); color:#0C0E12; font-size:15px; letter-spacing:.06em; }
+
+  /* 05 ghost type */
+  .ghost{ position:relative; font-family:var(--mono); font-weight:700; font-size:21px; letter-spacing:.03em; text-align:center; }
+  .ghost b{ position:absolute; left:0; right:0; top:0; font-weight:700; }
+
+  /* 06 gradient fill */
+  .gfill{ font-family:var(--mono); font-weight:700; font-size:34px; letter-spacing:.02em; background:linear-gradient(100deg,#5b7a34,var(--lime) 30%,#eaffcb 50%,var(--lime) 70%,#5b7a34); background-size:220% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:gflow 3.5s linear infinite; }
+  @keyframes gflow{ to{ background-position:-220% 0 } }
+
+  /* 07 chrome */
+  .chrome{ font-family:var(--mono); font-weight:700; font-size:46px; letter-spacing:-.01em; position:relative; background:linear-gradient(180deg,#fff 8%,#9aa3ad 30%,#3a4150 50%,#cfd6de 62%,#7f8893 78%,#e8edf2 100%); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 2px 1px rgba(0,0,0,.6)); }
+  .chrome::after{ content:attr(data-t); position:absolute; inset:0; background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%); background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; background-position:120% 0; animation:chromeshine 3.5s ease-in-out infinite; }
+  @keyframes chromeshine{ 0%,100%{background-position:140% 0} 50%{background-position:-40% 0} }
+
+  /* 09 glow grain */
+  .gg{ position:absolute; inset:0; }
+  .gg .glow{ position:absolute; inset:0; background:radial-gradient(50% 60% at 50% 50%, rgba(178,237,104,.4), transparent 70%); animation:ggpulse 5s ease-in-out infinite; }
+  @keyframes ggpulse{ 0%,100%{opacity:.5; transform:scale(1)} 50%{opacity:.9; transform:scale(1.12)} }
+  .gg .grain{ position:absolute; inset:0; mix-blend-mode:overlay; opacity:.5; }
+  .gg-label{ position:relative; z-index:2; font-family:var(--mono); font-weight:700; letter-spacing:.16em; font-size:16px; }
+
+  /* 10 ring counter */
+  .rc{ position:relative; width:150px; height:150px; display:flex; align-items:center; justify-content:center; }
+  .rc svg{ position:absolute; inset:0; transform:rotate(-90deg); }
+  .rc .tr{ fill:none; stroke:var(--border); stroke-width:6; }
+  .rc .fg{ fill:none; stroke:var(--lime); stroke-width:6; stroke-linecap:round; stroke-dasharray:1; filter:drop-shadow(0 0 5px rgba(178,237,104,.6)); }
+  .rc .n{ font-family:var(--mono); font-weight:700; font-size:30px; } .rc .l{ position:absolute; bottom:34px; font-family:var(--mono); font-size:9px; color:var(--muted); letter-spacing:.2em; }
+
+  /* 11 blinds */
+  .blinds{ position:relative; width:230px; height:130px; border-radius:10px; overflow:hidden; background:var(--surface2); }
+  .blinds .behind{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-weight:700; color:var(--lime); font-size:16px; letter-spacing:.1em; }
+  .blinds .bar{ position:absolute; top:0; bottom:0; width:20%; background:var(--bg); transform-origin:top; animation:blind 3.4s ease-in-out infinite; }
+
+  /* 12 magnetic mark */
+  .magm{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+  .magm svg{ width:80px; filter:drop-shadow(0 0 10px rgba(178,237,104,.4)); transition:transform .25s cubic-bezier(.16,1,.3,1); }
+
+  /* 13 ident marquee */
+  .ident{ width:140%; overflow:hidden; transform:rotate(-3deg); }
+  .ident .tk{ display:inline-block; white-space:nowrap; font-family:var(--mono); font-weight:700; font-size:22px; animation:identscroll 16s linear infinite; }
+  .ident .tk span{ color:var(--lime); margin:0 14px; }
+  @keyframes identscroll{ to{ transform:translateX(-50%) } }
+
+  /* 15 rgb tile */
+  .rgbt{ position:relative; font-family:var(--mono); font-weight:700; font-size:30px; letter-spacing:.04em; cursor:pointer; }
+  .rgbt .l{ position:absolute; inset:0; mix-blend-mode:screen; }
+
+  /* 16 preloader */
+  .pre{ position:relative; width:230px; height:150px; border-radius:10px; overflow:hidden; background:#0a0c0f; display:flex; align-items:center; justify-content:center; }
+  .pre .cnt{ position:absolute; bottom:10px; right:14px; font-family:var(--mono); font-size:12px; color:var(--lime); }
+  .pre .curtain{ position:absolute; left:0; right:0; background:var(--lime); }
+  .pre .reveal{ font-family:var(--mono); font-weight:700; font-size:18px; letter-spacing:.1em; opacity:0; }
+
+  /* 17 word swap */
+  .ws{ font-family:var(--mono); font-weight:700; font-size:30px; display:flex; gap:12px; align-items:center; }
+  .ws .static{ color:var(--lime); }
+  .ws .roll{ height:1.2em; overflow:hidden; position:relative; }
+  .ws .roll .col{ display:flex; flex-direction:column; transition:transform .6s cubic-bezier(.6,.05,.2,.95); }
+  .ws .roll .col span{ height:1.2em; display:flex; align-items:center; }
+
+  /* 19 mood palette */
+  .mood{ position:absolute; inset:0; }
+  .mood b{ position:absolute; width:160px; height:160px; border-radius:50%; filter:blur(46px); mix-blend-mode:screen; }
+  .mood-label{ position:relative; z-index:2; font-family:var(--mono); font-weight:700; letter-spacing:.18em; font-size:15px; color:#fff; mix-blend-mode:overlay; }
+
+  /* 20 specular sweep */
+  .spec{ font-family:var(--mono); font-weight:700; font-size:34px; letter-spacing:.02em; color:#2b3340; position:relative; }
+  .spec::after{ content:attr(data-t); position:absolute; inset:0; color:var(--lime); -webkit-mask:linear-gradient(105deg,transparent 42%,#000 50%,transparent 58%); mask:linear-gradient(105deg,transparent 42%,#000 50%,transparent 58%); -webkit-mask-size:300% 100%; mask-size:300% 100%; -webkit-mask-position:var(--shine) 0; mask-position:var(--shine) 0; animation:specsweep 3s ease-in-out infinite; filter:drop-shadow(0 0 8px rgba(178,237,104,.6)); }
+  @keyframes specsweep{ 0%{--shine:140%} 55%{--shine:-40%} 100%{--shine:-40%} }
+
+  footer{ padding:50px 40px; text-align:center; border-top:1px solid var(--border); }
+  footer .fl{ font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:.1em; } footer .fl a{ color:var(--lime); text-decoration:none; }
+  @media(max-width:600px){ nav{padding:0 18px} .nav-links{display:none} .hero{padding:120px 20px 40px} }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="../motion-lab/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2L14.09 8.26L20.78 9.27L16.07 13.86L17.18 20.52L12 17.77L6.82 20.52L7.93 13.86L3.22 9.27L9.91 8.26L12 2Z" fill="#fff"/></svg> TAIL.TRADE</a>
+  <div class="nav-links"><a href="../motion-lab/">LAB I</a><a href="../motion-lab-2/">LAB II</a><div class="nav-badge"><div class="pulse-dot"></div>LAB III · BRAND</div></div>
+  <button class="nav-cta">LAUNCH APP →</button>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow"><div class="eyebrow-dot"></div>TAIL.TRADE MOTION LAB · VOL. III</div>
+  <h1>BRAND IN MOTION.<br><em>2026, FROM THE WILD.</em></h1>
+  <p>Lab I was micro-interactions, Lab II was the platform frontier. Vol. III is identity — motion-first branding pulled from what's winning in 2026: kinetic logos, cinematic scroll, Y2K chrome, imperfect-by-design grain, and the lime-on-black aesthetic running through this year's award sites. Hover the interactive ones.</p>
+  <div class="src">REFS SCANNED · <b>Awwwards SOTY 2025</b> (F1 — lime kinetic type + cinematic scroll + reader-tracking 3D) · <b>Codrops 2026</b> (shader-uniform + clip-path wipes, SVG-traced counters, scroll-velocity 3D) · <b>Motion-first identity</b> (kinetic logos; static mark = a hero frame) · <b>Y2K / chrome revival</b> · <b>imperfect-by-design</b> (grain, soft-glow gradients)</div>
+</section>
+
+<section class="gallery" id="gallery"></section>
+
+<footer><div class="fl">TAIL.TRADE MOTION LAB III · 20 brand-motion components · <a href="../motion-lab/">Lab I</a> · <a href="../motion-lab-2/">Lab II</a> · <a href="../../brandbook/">brand book</a></div></footer>
+
+<svg width="0" height="0" style="position:absolute">
+  <filter id="m3grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" stitchTiles="stitch"><animate attributeName="seed" from="1" to="12" dur="0.8s" repeatCount="indefinite" calcMode="discrete"/></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter>
+  <filter id="m3liquid"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.02" numOctaves="2" seed="3" result="n"><animate attributeName="baseFrequency" dur="11s" values="0.015 0.02;0.025 0.012;0.015 0.02" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G"/></filter>
+</svg>
+
+<script>
+const SPARK="M50 3 C55 40 60 45 97 50 C60 55 55 60 50 97 C45 60 40 55 3 50 C40 45 45 40 50 3 Z";
+const CARDS=[
+  { n:'01', t:'LOGO ASSEMBLY', tech:'SVG draw · 2026 motion-first', d:'The mark builds itself — sparkle strokes draw, fill, then the wordmark types in. Motion-first identity: the static logo is just one frame of this.',
+    html:`<div style="display:flex;flex-direction:column;align-items:center"><svg class="la-svg" viewBox="0 0 100 100"><path class="la-spark" pathLength="1" d="${SPARK}"/></svg><div class="la-word" id="laword"></div></div>` },
+  { n:'02', t:'DOT-MATRIX REVEAL', tech:'Canvas · halftone', d:'The signature TAIL halftone — a field of dots resolves out of noise into the mark, holds, dissolves. Straight off the points hero, now alive.',
+    html:`<canvas class="cv" id="dotmx"></canvas>` },
+  { n:'03', t:'ADAPTIVE LOCKUP', tech:'CSS · identity system', d:'One identity, many forms — the mark and the full lockup trade places on a loop. 2026 logos are systems, not single stamps.',
+    html:`<div class="mw" id="mw"></div>` },
+  { n:'04', t:'BRAND WIPE', tech:'clip-path · GSAP-style', d:'A lime curtain wipes one brand frame over another — the Codrops clip-path transition, the backbone of cinematic page changes.',
+    html:`<div class="bw"><div class="f fa">THE FIRST PERP</div><div class="f fb" id="bwb" style="clip-path:inset(0 100% 0 0)">FOR SPORTS</div></div>` },
+  { n:'05', t:'GHOST TYPE', tech:'kinetic typography', d:'Tagline that ghosts and strobes — trailing echoes behind the type. 2026 kinetic type: text that pulses, ghosts, refuses to sit still.',
+    html:`<div class="ghost" id="ghost"></div>` },
+  { n:'06', t:'GRADIENT FILL', tech:'background-clip:text', d:'Lime light flows through the wordmark — molten brand colour poured into the letters. The simplest premium move there is.',
+    html:`<div class="gfill">TAIL.TRADE</div>` },
+  { n:'07', t:'CHROME WORDMARK', tech:'Y2K revival', d:'Liquid-metal type with a travelling shine — the 2026 Y2K/chrome revival, brought onto a dark sportsbook.',
+    html:`<div class="chrome" data-t="TAIL">TAIL</div>` },
+  { n:'08', t:'TRACKING BALL', tech:'Canvas · cursor 3D', d:'A particle ball that turns to face your cursor — the “reader-tracking 3D object” from this year’s Site of the Year, as our market.',
+    html:`<canvas class="cv" id="ball3"></canvas>` },
+  { n:'09', t:'GLOW + GRAIN', tech:'imperfect-by-design', d:'Soft lime glow under animated film grain — the human, slightly-analog finish 2026 uses to offset perfect digital motion.',
+    html:`<div class="gg"><div class="glow"></div><svg class="grain" width="100%" height="100%"><rect width="100%" height="100%" filter="url(#m3grain)"/></svg></div><div class="gg-label">EVERY TEAM HAS A PRICE</div>` },
+  { n:'10', t:'RING COUNTER', tech:'SVG trace · Codrops', d:'A figure counts up while an SVG ring traces around it — the counter treatment all over 2026 award sites, tuned to points.',
+    html:`<div class="rc"><svg viewBox="0 0 150 150"><circle class="tr" cx="75" cy="75" r="64"/><circle class="fg" id="rcfg" cx="75" cy="75" r="64" pathLength="1"/></svg><span class="n" id="rcn">0</span><span class="l">SEASON PTS</span></div>` },
+  { n:'11', t:'BLINDS REVEAL', tech:'CSS · mask transition', d:'Vertical blinds flip away to reveal the brand behind — a grid-mask reveal, staggered for rhythm.',
+    html:`<div class="blinds"><div class="behind">LONG ARSENAL ↑</div><div id="blinds"></div></div>` },
+  { n:'12', t:'MAGNETIC MARK', tech:'JS pointer · spring', d:'The sparkle leans toward your cursor and drifts back — a brand element with gravity. Playful identity, the 2026 way.',
+    html:`<div class="magm" id="magm"><svg viewBox="0 0 100 100"><path d="${SPARK}" fill="var(--lime)"/></svg></div>` },
+  { n:'13', t:'IDENT MARQUEE', tech:'CSS · broadcast ident', d:'A looping brand strip with sparkle separators — the TV-ident energy 2026 borrows from broadcast packaging.',
+    html:`<div class="ident"><span class="tk" id="ident"></span></div>` },
+  { n:'14', t:'LIQUID SPARKLE', tech:'SVG displacement', d:'The mark, made liquid — turbulence warps the sparkle into a living, molten glyph. Organic motion over a rigid logo.',
+    html:`<svg width="150" height="150" viewBox="0 0 100 100"><g filter="url(#m3liquid)"><path d="${SPARK}" fill="var(--lime)"/></g></svg>` },
+  { n:'15', t:'RGB DISTORT', tech:'channel split · hover', d:'A brand tile that fractures into lime / magenta / indigo channels on hover — VFX-grade glitch, restrained.',
+    html:`<div class="rgbt" id="rgbt"><span class="l" style="color:#ff2d6e">TAIL.TRADE</span><span class="l" style="color:var(--accent)">TAIL.TRADE</span><span class="l" style="color:var(--lime)">TAIL.TRADE</span><span style="color:#fff">TAIL.TRADE</span></div>` },
+  { n:'16', t:'PRELOADER', tech:'counter + curtain', d:'The award-site entrance — a 0→100 count, then the curtain splits to reveal the mark. First impression as theatre.',
+    html:`<div class="pre" id="pre"><div class="curtain c1" style="top:0;height:50%"></div><div class="curtain c2" style="bottom:0;height:50%"></div><div class="reveal" id="prereveal">✦ TAIL.TRADE</div><div class="cnt" id="precnt">0</div></div>` },
+  { n:'17', t:'WORD SWAP', tech:'kinetic · mask roll', d:'“LONG ___” rolls through teams behind a mask — the headline that never stops trading. Kinetic type with intent.',
+    html:`<div class="ws"><span class="static">LONG</span><div class="roll" id="wsroll"></div></div>` },
+  { n:'18', t:'SPARKLE BURST', tech:'Canvas particles', d:'A burst of brand sparkles — the celebratory moment for a win, a claim, a rank-up. Confetti, but on-brand.',
+    html:`<canvas class="cv" id="burst"></canvas>` },
+  { n:'19', t:'MOOD PALETTE', tech:'gradient · mood shift', d:'A soft-glow field that drifts through brand-adjacent moods — the palette-driven backgrounds Codrops is shipping in 2026.',
+    html:`<div class="mood"><b></b><b></b><b></b></div><div class="mood-label">THE HYPERLIQUID OF SPORTS</div>` },
+  { n:'20', t:'SPECULAR SWEEP', tech:'mask · light shine', d:'A blade of light sweeps the wordmark out of the dark — the signature “reveal” shine, in lime.',
+    html:`<div class="spec" data-t="TAIL.TRADE">TAIL.TRADE</div>` },
+];
+
+const gallery=document.getElementById('gallery');
+gallery.innerHTML=CARDS.map(c=>`<figure class="card"><div class="stage">${c.html}</div><figcaption class="cap"><div class="cap-row"><span class="cap-num">${c.n}</span><span class="cap-tech">${c.tech}</span></div><div class="cap-title">${c.t}</div><div class="cap-desc">${c.d}</div></figcaption></figure>`).join('');
+
+function onVisible(el,cb){ new IntersectionObserver(es=>es.forEach(e=>cb(e.isIntersecting)),{threshold:.06}).observe(el); }
+const lerp=(a,b,t)=>a+(b-a)*t;
+
+/* 01 wordmark letters */
+(function(){ const el=document.getElementById('laword'); const w='TAIL.TRADE';
+  function play(){ el.innerHTML=[...w].map((c,i)=>`<span style="animation-delay:${2.0+i*0.05}s">${c}</span>`).join(''); }
+  play(); const st=document.createElement('style'); st.textContent='@keyframes lalett{to{opacity:1;transform:translateY(0)}} .la-word span{transform:translateY(6px)}'; document.head.appendChild(st);
+  setInterval(play,4000);
+})();
+
+/* 02 dot matrix */
+(function(){
+  const cv=document.getElementById('dotmx'),ctx=cv.getContext('2d'); let W,H,run=false,raf,t=0,cols,rows,gap=11;
+  function size(){ const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio,2); cv.width=r.width*d; cv.height=r.height*d; W=r.width; H=r.height; ctx.setTransform(d,0,0,d,0,0); cols=Math.floor(W/gap); rows=Math.floor(H/gap); }
+  // shape mask: a sparkle via distance to 4-point star (approx with |x|+|y| style)
+  function inShape(nx,ny){ const x=(nx-0.5)*2.4, y=(ny-0.5)*2.4; const r=Math.hypot(x,y); const a=Math.atan2(y,x); const star=0.55+0.42*Math.pow(Math.abs(Math.cos(2*a)),0.6); return r<star; }
+  function draw(){ ctx.clearRect(0,0,W,H); t+=0.012; const phase=(Math.sin(t)*0.5+0.5); // 0..1 reveal
+    const ox=(W-cols*gap)/2+gap/2, oy=(H-rows*gap)/2+gap/2;
+    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){ const nx=i/cols, ny=j/rows; const shape=inShape(nx,ny);
+      const noise=(Math.sin(i*12.9+j*78.2+t*3)*0.5+0.5);
+      const on= shape ? (noise< 0.4+phase*0.7) : (noise< (1-phase)*0.25);
+      if(!on)continue; const cx=ox+i*gap, cy=oy+j*gap; const br= shape? (0.5+phase*0.5):0.22;
+      ctx.beginPath(); ctx.arc(cx,cy,1.7,0,7); ctx.fillStyle=`rgba(178,237,104,${br})`; ctx.fill(); }
+  }
+  function loop(){ if(!run)return; raf=requestAnimationFrame(loop); draw(); }
+  size(); draw(); addEventListener('resize',()=>{size();draw();});
+  onVisible(cv,v=>{ if(v&&!run){run=true;loop();} else if(!v){run=false;cancelAnimationFrame(raf);} });
+})();
+
+/* 03 adaptive lockup */
+(function(){
+  const host=document.getElementById('mw');
+  host.innerHTML=`<div class="frame" id="fmk" style="opacity:1"><svg width="48" viewBox="0 0 100 100"><path d="${SPARK}" fill="var(--lime)"/></svg></div>
+    <div class="frame" id="fwd" style="opacity:0"><svg width="26" viewBox="0 0 100 100"><path d="${SPARK}" fill="var(--lime)"/></svg><span class="mk" style="font-weight:700;font-size:20px;letter-spacing:.06em">TAIL.TRADE</span></div>`;
+  const a=document.getElementById('fmk'),b=document.getElementById('fwd'); let s=0;
+  [a,b].forEach(f=>f.style.transition='opacity .6s, transform .6s cubic-bezier(.16,1,.3,1)');
+  setInterval(()=>{ s=s?0:1; a.style.opacity=s?0:1; a.style.transform=s?'scale(1.4)':'scale(1)'; b.style.opacity=s?1:0; b.style.transform=s?'scale(1)':'scale(.7)'; },2200);
+})();
+
+/* 04 brand wipe */
+(function(){
+  const b=document.getElementById('bwb'); b.style.transition='clip-path .7s cubic-bezier(.76,0,.24,1)'; let on=false;
+  setInterval(()=>{ on=!on; b.style.clipPath=on?'inset(0 0 0 0)':'inset(0 100% 0 0)'; },1900);
+})();
+
+/* 05 ghost type */
+(function(){
+  const el=document.getElementById('ghost'); const txt='FIRST PERP FOR SPORTS';
+  el.innerHTML=`<b style="color:var(--crimson);opacity:.5">${txt}</b><b style="color:var(--accent);opacity:.5">${txt}</b><span style="position:relative;color:#fff">${txt}</span>`;
+  const bs=el.querySelectorAll('b');
+  let t=0; (function loop(){ requestAnimationFrame(loop); t+=0.05; bs[0].style.transform=`translate(${Math.sin(t)*4}px,${Math.cos(t*1.3)*2}px)`; bs[1].style.transform=`translate(${Math.cos(t)*4}px,${Math.sin(t*1.1)*2}px)`; })();
+})();
+
+/* 10 ring counter */
+(function(){
+  const sec=document.getElementById('rcfg').closest('.card'); const fg=document.getElementById('rcfg'), n=document.getElementById('rcn');
+  let run=false,raf,disp=0; const target=2000;
+  function loop(){ if(!run)return; raf=requestAnimationFrame(loop); disp=lerp(disp,target,0.05); n.textContent=Math.round(disp).toLocaleString('en-US'); fg.style.strokeDashoffset=1-Math.min(1,disp/target); if(target-disp<1){disp=target;n.textContent='2,000';} }
+  onVisible(fg,v=>{ if(v){run=true;disp=0;loop(); clearInterval(fg._iv); fg._iv=setInterval(()=>disp=0,3500);} else {run=false;cancelAnimationFrame(raf);clearInterval(fg._iv);} });
+})();
+
+/* 08 tracking ball */
+(function(){
+  const cv=document.getElementById('ball3'),ctx=cv.getContext('2d'); let W,H,run=false,raf,mx=.5,my=.5,ry=0,rx=0;
+  const N=260, pts=[]; const phi=Math.PI*(3-Math.sqrt(5));
+  for(let i=0;i<N;i++){ const y=1-i/(N-1)*2, r=Math.sqrt(1-y*y), th=phi*i; pts.push([Math.cos(th)*r,y,Math.sin(th)*r]); }
+  function size(){ const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio,2); cv.width=r.width*d; cv.height=r.height*d; W=r.width; H=r.height; ctx.setTransform(d,0,0,d,0,0); }
+  cv.addEventListener('pointermove',e=>{ const r=cv.getBoundingClientRect(); mx=(e.clientX-r.left)/r.width; my=(e.clientY-r.top)/r.height; });
+  function draw(){ ctx.clearRect(0,0,W,H); const tgY=(mx-.5)*1.6, tgX=(my-.5)*1.2; ry=lerp(ry,tgY,0.08); rx=lerp(rx,tgX,0.08); ry+=0.004;
+    const cx=W/2, cy=H/2, R=Math.min(W,H)*0.34;
+    const cy_=Math.cos(ry),sy=Math.sin(ry),cx_=Math.cos(rx),sx=Math.sin(rx);
+    pts.forEach(p=>{ let x=p[0],y=p[1],z=p[2]; let x1=x*cy_+z*sy, z1=-x*sy+z*cy_; let y2=y*cx_-z1*sx, z2=y*sx+z1*cx_;
+      const s=1/(2-z2); const px=cx+x1*R*s*1.8, py=cy+y2*R*s*1.8; const a=(z2+1)/2;
+      ctx.beginPath(); ctx.arc(px,py,1.6*s*1.8,0,7); ctx.fillStyle=`rgba(178,237,104,${0.2+a*0.8})`; ctx.fill(); }); }
+  function loop(){ if(!run)return; raf=requestAnimationFrame(loop); draw(); }
+  size(); draw(); addEventListener('resize',()=>{size();draw();});
+  onVisible(cv,v=>{ if(v&&!run){run=true;loop();} else if(!v){run=false;cancelAnimationFrame(raf);} });
+})();
+
+/* 11 blinds */
+(function(){
+  const host=document.getElementById('blinds');
+  host.innerHTML=[0,1,2,3,4].map(i=>`<div class="bar" style="left:${i*20}%;animation-delay:${i*0.12}s"></div>`).join('');
+  const st=document.createElement('style'); st.textContent='@keyframes blind{0%,100%{transform:scaleY(1)}45%,70%{transform:scaleY(0)}}'; document.head.appendChild(st);
+})();
+
+/* 12 magnetic mark */
+(function(){
+  const zone=document.getElementById('magm'), svg=zone.querySelector('svg');
+  zone.addEventListener('pointermove',e=>{ const r=zone.getBoundingClientRect(); const x=e.clientX-r.left-r.width/2, y=e.clientY-r.top-r.height/2; svg.style.transform=`translate(${x*0.3}px,${y*0.3}px) rotate(${x*0.05}deg)`; });
+  zone.addEventListener('pointerleave',()=>svg.style.transform='translate(0,0)');
+  let t=0; (function fl(){ requestAnimationFrame(fl); t+=0.02; if(!zone.matches(':hover')) svg.style.transform=`translateY(${Math.sin(t)*4}px) rotate(${Math.sin(t*0.7)*4}deg)`; })();
+})();
+
+/* 13 ident marquee */
+(function(){ const el=document.getElementById('ident'); const unit='TAIL.TRADE <span>✦</span> THE FIRST PERP FOR SPORTS <span>✦</span> '; el.innerHTML=unit.repeat(8); })();
+
+/* 15 rgb distort */
+(function(){
+  const el=document.getElementById('rgbt'); const ls=el.querySelectorAll('.l'); let hover=false;
+  el.addEventListener('pointerenter',()=>hover=true); el.addEventListener('pointerleave',()=>hover=false);
+  let t=0; (function loop(){ requestAnimationFrame(loop); t+=0.1; const amp=hover?5:1.4;
+    ls[0].style.transform=`translate(${-amp},${Math.sin(t)*amp*0.4}px)`; ls[1].style.transform=`translate(${amp}px,${Math.cos(t)*amp*0.4}px)`; ls[2].style.transform=`translate(0,${Math.sin(t*1.3)*amp*0.3}px)`; })();
+})();
+
+/* 16 preloader */
+(function(){
+  const sec=document.getElementById('pre'); const c1=sec.querySelector('.c1'),c2=sec.querySelector('.c2'),rev=document.getElementById('prereveal'),cnt=document.getElementById('precnt');
+  let run=false;
+  function play(){ if(!run)return; c1.style.transition='none';c2.style.transition='none'; c1.style.height='50%';c2.style.height='50%'; rev.style.opacity=0; rev.style.transform='scale(.9)'; cnt.textContent='0';
+    let v=0; const id=setInterval(()=>{ v+=Math.random()*12+4; if(v>=100){v=100;clearInterval(id); open();} cnt.textContent=Math.floor(v); },70);
+    function open(){ setTimeout(()=>{ c1.style.transition='height .7s cubic-bezier(.76,0,.24,1)'; c2.style.transition='height .7s cubic-bezier(.76,0,.24,1)'; c1.style.height='0%'; c2.style.height='0%';
+      rev.style.transition='opacity .5s .3s, transform .6s .3s cubic-bezier(.16,1,.3,1)'; rev.style.opacity=1; rev.style.transform='scale(1)'; },250);
+      setTimeout(()=>{ if(run)play(); },3200); }
+  }
+  onVisible(sec,v=>{ if(v&&!run){run=true;play();} else if(!v)run=false; });
+})();
+
+/* 17 word swap */
+(function(){
+  const host=document.getElementById('wsroll'); const teams=['ARSENAL','MAN CITY','LIVERPOOL','REAL MADRID','PSG'];
+  host.innerHTML=`<div class="col" id="wscol">${teams.concat(teams[0]).map(t=>`<span style="color:#fff">${t}</span>`).join('')}</div>`;
+  const col=document.getElementById('wscol'); let i=0;
+  // width to widest
+  host.style.minWidth='5.2em';
+  setInterval(()=>{ i++; col.style.transform=`translateY(-${i*1.2}em)`; if(i>=teams.length){ setTimeout(()=>{ col.style.transition='none'; col.style.transform='translateY(0)'; i=0; requestAnimationFrame(()=>col.style.transition=''); },620); } },1500);
+})();
+
+/* 18 sparkle burst */
+(function(){
+  const cv=document.getElementById('burst'),ctx=cv.getContext('2d'); let W,H,run=false,raf,parts=[],timer=0;
+  function size(){ const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio,2); cv.width=r.width*d; cv.height=r.height*d; W=r.width; H=r.height; ctx.setTransform(d,0,0,d,0,0); }
+  function burst(){ for(let i=0;i<22;i++){ const a=Math.random()*Math.PI*2, sp=2+Math.random()*4; parts.push({x:W/2,y:H/2,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,sz:5+Math.random()*7,rot:Math.random()*6}); } }
+  function star(x,y,s,rot){ ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.beginPath();
+    for(let k=0;k<8;k++){ const ang=k/8*Math.PI*2; const rr=k%2?s*0.4:s; ctx.lineTo(Math.cos(ang)*rr,Math.sin(ang)*rr); } ctx.closePath(); ctx.fill(); ctx.restore(); }
+  function draw(){ ctx.clearRect(0,0,W,H); parts.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=0.08; p.vx*=0.99; p.life-=0.012; p.rot+=0.05;
+    ctx.globalAlpha=Math.max(0,p.life); ctx.fillStyle='#B2ED68'; ctx.shadowColor='#B2ED68'; ctx.shadowBlur=8; star(p.x,p.y,p.sz*p.life,p.rot); });
+    ctx.globalAlpha=1; ctx.shadowBlur=0; parts=parts.filter(p=>p.life>0); }
+  function loop(){ if(!run)return; raf=requestAnimationFrame(loop); timer++; if(timer%80===0)burst(); draw(); }
+  size(); burst(); draw(); addEventListener('resize',size);
+  onVisible(cv,v=>{ if(v&&!run){run=true;timer=0;loop();} else if(!v){run=false;cancelAnimationFrame(raf);} });
+})();
+
+/* 19 mood palette */
+(function(){
+  const host=document.querySelector('.mood'); const bs=host.querySelectorAll('b');
+  const moods=[['#B2ED68','#676FFF','#3ad6c0'],['#676FFF','#B30F43','#B2ED68'],['#3ad6c0','#B2ED68','#676FFF'],['#B30F43','#3ad6c0','#B2ED68']];
+  bs[0].style.left='10%';bs[0].style.top='15%'; bs[1].style.right='8%';bs[1].style.top='30%'; bs[2].style.left='34%';bs[2].style.bottom='0%';
+  bs.forEach(b=>b.style.transition='background 2s ease-in-out');
+  let m=0; function set(){ const p=moods[m]; bs.forEach((b,i)=>b.style.background=p[i]); m=(m+1)%moods.length; }
+  set(); let t=0; (function fl(){ requestAnimationFrame(fl); t+=0.005; bs[0].style.transform=`translate(${Math.sin(t)*30}px,${Math.cos(t)*20}px)`; bs[1].style.transform=`translate(${Math.cos(t*1.2)*30}px,${Math.sin(t)*24}px)`; bs[2].style.transform=`translate(${Math.sin(t*0.8)*26}px,${Math.cos(t*1.1)*20}px)`; })();
+  setInterval(set,2400);
+})();
+</script>
+</body>
+</html>

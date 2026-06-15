@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAIL.TRADE — Points Page · Motion Proposals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+  :root{
+    --bg:#0C0E12; --panel:#0F1419; --panel2:#12161c; --chip:#242629; --hover:#1A1F26;
+    --border:#2A3038; --text:#EEF1F6; --muted:#999DA3; --dim:#6B7280;
+    --green:#B2ED68; --green-dim:#5b7a34; --green-bg:rgba(178,237,104,.10);
+    --red:#B30F43; --red-bright:#e23a6d; --accent:#676FFF;
+    --font:'Space Grotesk',sans-serif; --mono:'Space Mono',monospace;
+  }
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--bg); color:var(--text); font-family:var(--font); overflow-x:hidden; }
+  .mono{ font-family:var(--mono); }
+  nav{ position:fixed; top:0; left:0; right:0; z-index:300; display:flex; align-items:center; justify-content:space-between; padding:0 32px; height:60px; background:rgba(12,14,18,.85); backdrop-filter:blur(14px); border-bottom:1px solid rgba(42,48,56,.5); }
+  .nav-l{ display:flex; align-items:center; gap:24px; }
+  .nav-logo{ display:flex; align-items:center; gap:9px; font-family:var(--mono); font-size:13px; letter-spacing:.05em; color:#fff; text-decoration:none; }
+  .nav-tabs{ display:flex; gap:18px; }
+  .nav-tabs a{ font-size:13px; color:var(--muted); text-decoration:none; } .nav-tabs a.on{ color:#fff; } .nav-tabs a:hover{ color:#fff; }
+  .nav-r{ display:flex; gap:10px; align-items:center; }
+  .nav-chip{ font-family:var(--mono); font-size:11px; color:var(--muted); background:var(--chip); padding:8px 12px; border-radius:6px; }
+  .nav-badge{ display:flex; align-items:center; gap:7px; font-family:var(--mono); font-size:11px; letter-spacing:.12em; color:var(--green); }
+  .pulse-dot{ width:6px;height:6px;border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); animation:dotpulse 2s ease-in-out infinite; }
+  @keyframes dotpulse{ 0%,100%{opacity:1} 50%{opacity:.35} }
+
+  .hero{ padding:120px 32px 26px; max-width:1180px; }
+  .eyebrow{ display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:11px; letter-spacing:.2em; color:var(--green); margin-bottom:20px; }
+  .eyebrow-dot{ width:6px;height:6px;border-radius:50%; background:var(--green); }
+  h1{ font-family:var(--mono); font-weight:700; font-size:clamp(32px,4.6vw,56px); line-height:1.0; letter-spacing:-.02em; text-transform:uppercase; margin-bottom:18px; }
+  h1 em{ font-style:normal; color:var(--green); }
+  .hero p{ font-size:15px; line-height:1.65; color:rgba(255,255,255,.62); max-width:640px; }
+  .hero .keys{ display:flex; gap:22px; margin-top:20px; flex-wrap:wrap; font-family:var(--mono); font-size:11px; }
+  .hero .keys b{ color:var(--muted); font-weight:400; display:flex; align-items:center; gap:8px; }
+  .tag-now{ background:var(--chip); color:var(--muted); padding:3px 9px; border-radius:4px; font-weight:700; letter-spacing:.1em; }
+  .tag-prop{ background:var(--green-bg); color:var(--green); padding:3px 9px; border-radius:4px; font-weight:700; letter-spacing:.1em; border:1px solid rgba(178,237,104,.3); }
+
+  .band{ padding:44px 32px 8px; max-width:1320px; margin:0 auto; }
+  .band-label{ font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--green); display:flex; align-items:center; gap:14px; }
+  .band-label .rule{ flex:1; height:1px; background:var(--border); }
+
+  /* ── POINTS BOARD ── */
+  .board-wrap{ max-width:1320px; margin:14px auto 0; padding:0 32px; }
+  .pboard{ border:1px solid var(--border); border-radius:10px; overflow:hidden; background:var(--bg); position:relative; }
+  .pb-top{ display:flex; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--border); }
+  .pb-top .season{ font-family:var(--mono); font-weight:700; font-size:20px; }
+  .pb-top .tsp{ font-family:var(--mono); font-size:11px; color:var(--muted); } .pb-top .tsp b{ color:#fff; font-weight:400; }
+  .pb-grid{ display:grid; grid-template-columns:1.55fr 1fr 1fr; gap:1px; background:var(--border); }
+  .pb-cell{ background:var(--bg); padding:18px; }
+  /* hero big card */
+  .pb-hero{ position:relative; display:flex; flex-direction:column; justify-content:space-between; min-height:230px; }
+  .pb-hero .logo{ display:flex; align-items:center; gap:8px; font-family:var(--mono); font-weight:700; font-size:14px; z-index:2; }
+  .pb-hero canvas{ position:absolute; right:-10px; top:0; bottom:0; width:55%; opacity:.9; }
+  .pb-hero .stats{ display:flex; gap:50px; z-index:2; }
+  .pb-hero .st .l{ font-size:11px; color:var(--muted); } .pb-hero .st .v{ font-family:var(--mono); font-weight:700; font-size:30px; }
+  /* small cards */
+  .pc-head{ display:flex; justify-content:space-between; align-items:center; }
+  .pc-l{ font-size:12px; color:var(--muted); }
+  .pc-week{ font-family:var(--mono); font-size:10px; color:var(--muted); background:var(--chip); padding:4px 8px; border-radius:5px; }
+  .pc-big{ font-family:var(--mono); font-weight:700; font-size:26px; margin-top:14px; }
+  .pc-flip{ display:inline-flex; gap:2px; }
+  .pc-flip .d{ background:var(--chip); border-radius:3px; padding:2px 4px; min-width:18px; text-align:center; }
+  .pc-sub{ font-size:11px; color:var(--muted); margin-top:8px; }
+  .pc-link{ font-family:var(--mono); font-size:11px; color:var(--green); margin-top:8px; display:flex; justify-content:space-between; }
+  .pc-season-name{ font-family:var(--mono); font-weight:700; font-size:21px; margin-top:12px; letter-spacing:.02em; }
+  .pb-divider{ height:1px; background:var(--border); }
+  /* leaderboard */
+  .pb-lead{ border-top:1px solid var(--border); }
+  .pl-tabs{ display:flex; gap:18px; padding:12px 18px; border-bottom:1px solid var(--border); font-family:var(--mono); font-size:12px; position:relative; }
+  .pl-tabs .t{ color:var(--muted); cursor:pointer; padding-bottom:4px; } .pl-tabs .t.on{ color:#fff; }
+  .pl-head,.pl-row{ display:grid; grid-template-columns:.5fr 1.4fr 1fr 1.2fr 1fr; gap:10px; padding:8px 18px; align-items:center; }
+  .pl-head{ font-size:10px; color:var(--muted); letter-spacing:.04em; }
+  .pl-row{ font-family:var(--mono); font-size:11.5px; border-top:1px solid rgba(42,48,56,.5); }
+  .pl-row .rk{ color:var(--muted); } .pl-row .pnl-up{ color:var(--green); } .pl-row .pnl-dn{ color:var(--red-bright); }
+  .pl-row .pts{ color:var(--green); }
+
+  .hot{ position:absolute; width:24px; height:24px; border-radius:50%; background:rgba(178,237,104,.16); border:1.5px solid var(--green); display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-weight:700; font-size:11px; color:var(--green); cursor:pointer; z-index:20; text-decoration:none; animation:hotpulse 2.6s ease-out infinite; }
+  .hot:hover{ background:var(--green); color:#0C0E12; }
+  @keyframes hotpulse{ 0%{ box-shadow:0 0 0 0 rgba(178,237,104,.5) } 70%{ box-shadow:0 0 0 10px rgba(178,237,104,0) } 100%{ box-shadow:0 0 0 0 rgba(178,237,104,0) } }
+  .board-hint{ text-align:center; font-family:var(--mono); font-size:11px; color:var(--muted); margin-top:14px; } .board-hint b{ color:var(--green); }
+
+  /* ── ZOOM (NOW vs PROPOSED) ── */
+  .zoom{ max-width:1100px; margin:0 auto; padding:34px 32px; border-top:1px solid var(--border); }
+  .zoom:first-of-type{ border-top:none; }
+  .zoom-head{ display:flex; align-items:flex-start; gap:16px; margin-bottom:24px; }
+  .zoom-num{ font-family:var(--mono); font-weight:700; font-size:13px; color:#0C0E12; background:var(--green); width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .zoom-head h2{ font-family:var(--mono); font-size:16px; font-weight:700; text-transform:uppercase; }
+  .zoom-head p{ font-size:13px; color:var(--muted); margin-top:5px; line-height:1.55; max-width:620px; }
+  .zoom-region{ margin-left:auto; font-family:var(--mono); font-size:9px; color:var(--muted); letter-spacing:.14em; border:1px solid var(--border); padding:4px 9px; border-radius:4px; white-space:nowrap; }
+  .ba{ display:grid; grid-template-columns:1fr 44px 1fr; align-items:stretch; }
+  .ba-col{ background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:20px; position:relative; min-height:200px; display:flex; flex-direction:column; }
+  .ba-col.proposed{ border-color:rgba(178,237,104,.35); box-shadow:0 0 30px rgba(178,237,104,.05); }
+  .ba-tag{ position:absolute; top:12px; left:14px; font-family:var(--mono); font-size:9px; font-weight:700; letter-spacing:.16em; color:var(--muted); background:var(--chip); padding:3px 8px; border-radius:4px; }
+  .ba-tag.prop{ color:var(--green); background:var(--green-bg); border:1px solid rgba(178,237,104,.3); }
+  .ba-stage{ flex:1; display:flex; align-items:center; justify-content:center; padding-top:24px; }
+  .ba-arrow{ display:flex; align-items:center; justify-content:center; color:var(--dim); font-size:22px; }
+  .ba-note{ font-family:var(--mono); font-size:10px; color:var(--dim); margin-top:14px; text-align:center; line-height:1.5; }
+  .ba-col.proposed .ba-note{ color:var(--green); }
+  .replay{ position:absolute; top:11px; right:12px; font-family:var(--mono); font-size:9px; color:var(--muted); background:var(--chip); border:none; border-radius:4px; padding:4px 8px; cursor:pointer; letter-spacing:.08em; } .replay:hover{ color:#fff; }
+  @media(max-width:760px){ .ba{ grid-template-columns:1fr; gap:14px;} .ba-arrow{transform:rotate(90deg)} .pb-grid{grid-template-columns:1fr} .nav-tabs{display:none} }
+
+  /* demo widgets */
+  .d-pts{ text-align:center; font-family:var(--mono); }
+  .d-pts .v{ font-weight:700; font-size:42px; } .d-pts .l{ font-size:11px; color:var(--muted); margin-top:4px; letter-spacing:.1em; }
+  .d-rank{ display:flex; flex-direction:column; align-items:center; gap:10px; font-family:var(--mono); }
+  .d-rank .badge{ font-weight:700; font-size:34px; color:var(--green); border:2px solid var(--green); border-radius:12px; padding:12px 26px; }
+  .d-flip{ display:inline-flex; gap:3px; font-family:var(--mono); font-weight:700; font-size:30px; }
+  .d-flip .d{ background:var(--chip); border-radius:4px; padding:6px 8px; min-width:28px; text-align:center; overflow:hidden; height:1.4em; position:relative; }
+  .d-flip .d .col{ display:flex; flex-direction:column; }
+  .d-flip .d .col span{ height:1.4em; display:flex; align-items:center; justify-content:center; }
+  .d-copy{ display:flex; flex-direction:column; gap:12px; align-items:center; font-family:var(--mono); }
+  .d-code{ background:var(--panel2); border:1px solid var(--border); border-radius:8px; padding:10px 16px; font-size:13px; color:var(--green); }
+  .d-cbtn{ background:var(--chip); border:none; color:#fff; font-family:var(--mono); font-size:11px; padding:8px 16px; border-radius:6px; cursor:pointer; display:inline-flex; gap:7px; align-items:center; }
+  .d-toast{ position:absolute; top:12px; right:12px; background:var(--panel2); border:1px solid var(--border); border-left:3px solid var(--green); border-radius:8px; padding:9px 12px; font-family:var(--mono); font-size:11px; display:flex; gap:8px; align-items:center; }
+  .d-gen{ display:flex; flex-direction:column; gap:14px; align-items:center; }
+  .d-genbtn{ background:var(--green); color:#0C0E12; border:none; border-radius:8px; font-family:var(--mono); font-weight:700; font-size:12px; padding:12px 22px; cursor:pointer; display:inline-flex; gap:8px; align-items:center; }
+  .spinner{ width:13px;height:13px;border:2px solid rgba(0,0,0,.25); border-top-color:#0C0E12; border-radius:50%; animation:spin .6s linear infinite; }
+  @keyframes spin{ to{transform:rotate(360deg)} }
+  .d-lead{ width:300px; font-family:var(--mono); font-size:11px; }
+  .d-lrow{ display:grid; grid-template-columns:.4fr 1.3fr 1fr; gap:8px; padding:7px 10px; border-radius:6px; align-items:center; }
+  .d-lrow .pts{ color:var(--green); text-align:right; } .d-lrow .rk{ color:var(--muted); }
+  .d-arrow-up{ color:var(--green); } .d-arrow-dn{ color:var(--red-bright); }
+  .d-tabs{ display:flex; gap:20px; position:relative; border-bottom:1px solid var(--border); }
+  .d-tab{ font-family:var(--mono); font-size:13px; color:var(--muted); padding:9px 2px; cursor:pointer; } .d-tab.on{ color:#fff; }
+  .d-ul{ position:absolute; bottom:-1px; height:2px; background:var(--green); border-radius:2px; }
+  .d-season{ display:flex; align-items:center; gap:18px; font-family:var(--mono); }
+  .d-ring{ width:74px;height:74px;border-radius:50%; position:relative; background:var(--chip); display:flex; align-items:center; justify-content:center; }
+  .d-ring::after{ content:''; position:absolute; inset:7px; border-radius:50%; background:var(--panel); }
+  .d-ring .cd{ position:relative; z-index:2; font-size:11px; color:var(--green); }
+  .d-season .info .l{ font-size:10px; color:var(--muted); } .d-season .info .v{ font-size:15px; margin-top:3px; }
+
+  footer{ padding:50px 32px; text-align:center; border-top:1px solid var(--border); margin-top:30px; }
+  footer .fl{ font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:.1em; } footer .fl a{ color:var(--green); text-decoration:none; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-l">
+    <a class="nav-logo" href="../motion-lab/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2L14.09 8.26L20.78 9.27L16.07 13.86L17.18 20.52L12 17.77L6.82 20.52L7.93 13.86L3.22 9.27L9.91 8.26L12 2Z" fill="#fff"/></svg></a>
+    <div class="nav-tabs"><a href="#">Perpetuals</a><a href="#">Portfolio</a><a class="on" href="#">Points</a><a href="#">Rankings</a><a href="#">Matches</a></div>
+  </div>
+  <div class="nav-r"><div class="nav-badge"><div class="pulse-dot"></div>POINTS MOTION</div><span class="nav-chip">0x0000…0000</span></div>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow"><div class="eyebrow-dot"></div>POINTS PAGE · MOTION PROPOSALS</div>
+  <h1>THE SEASON<br><em>SHOULD FEEL ALIVE.</em></h1>
+  <p>Points is the most gamified screen in the product — and right now the numbers just sit there. Below is the real Season 0 page, then ten zoom-ins on the moments worth celebrating: points landing, rank-ups, the leaderboard reshuffling, a referral copied. Current behaviour beside a proposed animation.</p>
+  <div class="keys">
+    <b><span class="tag-now">NOW</span> mostly static numbers + an existing tab spring</b>
+    <b><span class="tag-prop">PROPOSED</span> the motion we'd add</b>
+  </div>
+</section>
+
+<div class="band"><div class="band-label">THE POINTS SCREEN<div class="rule"></div>TAP A HOTSPOT TO JUMP</div></div>
+<div class="board-wrap">
+  <div class="pboard" id="board">
+    <div class="pb-top"><span class="season">Season 0</span><span class="tsp">Total Season 0 Points&nbsp;&nbsp;<b>TBA</b></span></div>
+    <div class="pb-grid">
+      <!-- hero -->
+      <div class="pb-cell pb-hero">
+        <div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2L14.09 8.26L20.78 9.27L16.07 13.86L17.18 20.52L12 17.77L6.82 20.52L7.93 13.86L3.22 9.27L9.91 8.26L12 2Z" fill="#fff"/></svg>TAIL.TRADE</div>
+        <canvas id="heromx"></canvas>
+        <div class="stats"><div class="st"><div class="l">Total Points</div><div class="v">2,000</div></div><div class="st"><div class="l">Rank</div><div class="v" style="color:var(--green)">OG</div></div></div>
+      </div>
+      <!-- middle column -->
+      <div class="pb-cell" style="padding:0">
+        <div style="padding:18px">
+          <div class="pc-head"><span class="pc-l">Weekly Trading Volume</span><span class="pc-week">WEEK 1 ▾</span></div>
+          <div class="pc-big">$00000000</div><div class="pc-sub">March 02 - March 08</div>
+          <div class="pc-link"><span></span><span>Trade Now ↗</span></div>
+        </div>
+        <div class="pb-divider"></div>
+        <div style="padding:18px">
+          <div class="pc-head"><span class="pc-l">Weekly Points</span><span class="pc-week">WEEK 1 ▾</span></div>
+          <div class="pc-big">2,000</div><div class="pc-sub">Next Conversion - March 10</div>
+        </div>
+      </div>
+      <!-- right column -->
+      <div class="pb-cell" style="padding:0">
+        <div style="padding:18px">
+          <div class="pc-l">Early beta</div>
+          <div class="pc-season-name">THE FIRST CRUSADE</div><div class="pc-sub">March 02 - TBA</div>
+          <div class="pc-link"><span></span><span>Docs ↗</span></div>
+        </div>
+        <div class="pb-divider"></div>
+        <div style="padding:18px">
+          <div class="pc-l">Ref Link</div>
+          <div class="pc-big" style="font-size:22px">10% FEE</div>
+          <div class="pc-link"><span>tail.trade/r/3KLPVXQ</span><span>Copy ⧉</span></div>
+        </div>
+      </div>
+    </div>
+    <!-- leaderboard -->
+    <div class="pb-lead">
+      <div class="pl-tabs"><span class="t on">Leaderboard</span><span class="t">Points Transaction History</span><span style="margin-left:auto;font-size:10px;color:var(--muted)">SEASON 0 ▾</span></div>
+      <div class="pl-head"><span>Rank</span><span>Trader</span><span>Weekly P&L</span><span>Weekly Trading Volume</span><span>Weekly Points</span></div>
+      <div id="plrows"></div>
+    </div>
+    <a class="hot" href="#z1" style="left:30px; top:200px">1</a>
+    <a class="hot" href="#z2" style="left:34%; top:120px">2</a>
+    <a class="hot" href="#z3" style="left:200px; top:200px">3</a>
+    <a class="hot" href="#z4" style="left:42%; top:150px">4</a>
+    <a class="hot" href="#z5" style="left:calc(100% - 120px); top:250px">5</a>
+    <a class="hot" href="#z7" style="left:60px; top:calc(100% - 90px)">7</a>
+    <a class="hot" href="#z9" style="left:280px; top:calc(100% - 175px)">9</a>
+    <a class="hot" href="#z10" style="left:calc(100% - 240px); top:120px">10</a>
+  </div>
+  <div class="board-hint">Faithful recreation of the live <b>/point</b> screen · numbered dots mark the moments explored below ↓</div>
+</div>
+
+<div class="band"><div class="band-label">TEN MOMENTS · NOW → PROPOSED<div class="rule"></div></div></div>
+
+<!-- 01 points counter -->
+<section class="zoom" id="z1">
+  <div class="zoom-head"><span class="zoom-num">01</span><div><h2>Points landing · the count-up</h2><p>The number that makes the whole page worth visiting. Don't just print it — count it up and pulse on arrival so every point feels earned.</p></div><span class="zoom-region">HERO</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span><div class="ba-stage"><div class="d-pts"><div class="v" id="ptsNow">2,000</div><div class="l">TOTAL POINTS</div></div></div><div class="ba-note">number printed instantly</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><div class="ba-stage"><div class="d-pts"><div class="v" id="ptsProp" style="color:var(--green)">0</div><div class="l">TOTAL POINTS</div></div></div><div class="ba-note">counts up · glow pulse on land</div></div>
+  </div>
+</section>
+
+<!-- 02 dot matrix -->
+<section class="zoom" id="z2">
+  <div class="zoom-head"><span class="zoom-num">02</span><div><h2>The hero mark · dot-matrix</h2><p>That green halftone is the page's signature — but it's a flat image today. Let it resolve out of noise and breathe, the way the F1 and award sites animate their hero marks.</p></div><span class="zoom-region">HERO</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span><div class="ba-stage" style="width:100%"><canvas id="mxNow" style="width:100%;height:170px"></canvas></div><div class="ba-note">static halftone image</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><div class="ba-stage" style="width:100%"><canvas id="mxProp" style="width:100%;height:170px"></canvas></div><div class="ba-note">resolves from noise · pulses · dissolves</div></div>
+  </div>
+</section>
+
+<!-- 03 rank badge -->
+<section class="zoom" id="z3">
+  <div class="zoom-head"><span class="zoom-num">03</span><div><h2>Rank · the tier reveal</h2><p>"OG" is a status symbol — treat it like one. A pop-in with a glow ring turns a label into a moment, and sets up rank-up celebrations.</p></div><span class="zoom-region">HERO</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span><div class="ba-stage"><div class="d-rank"><div class="badge">OG</div><div style="font-size:10px;color:var(--muted)">RANK</div></div></div><div class="ba-note">plain text label</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><button class="replay" data-replay="rankProp">▶ REPLAY</button><div class="ba-stage"><div class="d-rank"><div class="badge" id="rankBadge">OG</div><div style="font-size:10px;color:var(--muted)">RANK</div></div></div><div class="ba-note">scale-pop · glow ring · settles</div></div>
+  </div>
+</section>
+
+<!-- 04 flip board -->
+<section class="zoom" id="z4">
+  <div class="zoom-head"><span class="zoom-num">04</span><div><h2>Weekly volume · the flip-board</h2><p>The volume readout already looks like a flip display — so make it flip. Split-flap digits rolling to the figure give it a stadium-scoreboard feel.</p></div><span class="zoom-region">HERO</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span><div class="ba-stage"><div class="d-flip" id="flipNow"></div></div><div class="ba-note">value set instantly</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><div class="ba-stage"><div class="d-flip" id="flipProp"></div></div><div class="ba-note">split-flap digits roll into place</div></div>
+  </div>
+</section>
+
+<!-- 05 referral copy -->
+<section class="zoom" id="z5">
+  <div class="zoom-head"><span class="zoom-num">05</span><div><h2>Referral · copy success</h2><p>Copying a ref link is the growth loop — and it's silent today. Swap to a checkmark, flash the code, and pop a toast so the share feels confirmed.</p></div><span class="zoom-region">HERO · REF LINK</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span><div class="ba-stage"><div class="d-copy"><div class="d-code">tail.trade/r/3KLPVXQ</div><button class="d-cbtn" id="copyNow">Copy ⧉</button></div></div><div class="ba-note">text → "Copied!", no feedback</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><div class="ba-stage"><div class="d-copy"><div class="d-code" id="copyCode">tail.trade/r/3KLPVXQ</div><button class="d-cbtn" id="copyProp">Copy ⧉</button></div></div><div class="ba-note">checkmark swap · code flash · toast</div></div>
+  </div>
+</section>
+
+<!-- 06 generate -->
+<section class="zoom" id="z6">
+  <div class="zoom-head"><span class="zoom-num">06</span><div><h2>Referral · link generation</h2><p>Generating a code is an on-chain action that takes a beat. Make the wait feel like progress, then reveal the new code with a small celebration.</p></div><span class="zoom-region">HERO · REF LINK</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span><div class="ba-stage"><div class="d-gen" id="genNow"><button class="d-genbtn">Generate Link</button></div></div><div class="ba-note">"Generating…" text → code appears</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><div class="ba-stage" style="position:relative;width:100%"><div class="d-gen" id="genProp"><button class="d-genbtn">Generate Link</button></div></div><div class="ba-note">spinner → code slides in + sparkle</div></div>
+  </div>
+</section>
+
+<!-- 07 leaderboard entrance -->
+<section class="zoom" id="z7">
+  <div class="zoom-head"><span class="zoom-num">07</span><div><h2>Leaderboard · row entrance</h2><p>The table snaps in as a block. Stagger the rows in and the leaderboard feels populated in real time — and your own row can announce itself.</p></div><span class="zoom-region">LEADERBOARD</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span><div class="ba-stage"><div class="d-lead" id="entNow"></div></div><div class="ba-note">all rows appear at once</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><button class="replay" data-replay="entProp">▶ REPLAY</button><div class="ba-stage"><div class="d-lead" id="entProp"></div></div><div class="ba-note">staggered slide-in · your row highlights</div></div>
+  </div>
+</section>
+
+<!-- 08 reshuffle -->
+<section class="zoom" id="z8">
+  <div class="zoom-head"><span class="zoom-num">08</span><div><h2>Leaderboard · live reshuffle</h2><p>It's a competition — show it. When ranks change, rows should glide to their new positions with a direction arrow, not jump-cut.</p></div><span class="zoom-region">LEADERBOARD</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span><div class="ba-stage"><div class="d-lead" id="shNow"></div></div><div class="ba-note">rows re-order instantly</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><div class="ba-stage"><div class="d-lead" id="shProp"></div></div><div class="ba-note">FLIP glide to new rank · ↑/↓ arrow</div></div>
+  </div>
+</section>
+
+<!-- 09 tab switch -->
+<section class="zoom" id="z9">
+  <div class="zoom-head"><span class="zoom-num">09</span><div><h2>Tabs · Leaderboard / History</h2><p>The tab underline already springs (nice) — extend it: cross-fade the panels beneath so switching views feels like one continuous motion.</p></div><span class="zoom-region">LEADERBOARD</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span><div class="ba-stage" style="flex-direction:column;gap:14px;width:100%"><div class="d-tabs" id="tabNow"><span class="d-tab on">Leaderboard</span><span class="d-tab">History</span></div><div id="panNow" style="font-family:var(--mono);font-size:12px;color:var(--muted)">— leaderboard —</div></div><div class="ba-note">content swaps hard</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><div class="ba-stage" style="flex-direction:column;gap:14px;width:100%"><div class="d-tabs" id="tabProp"><span class="d-tab on">Leaderboard</span><span class="d-tab">History</span><span class="d-ul" id="ulProp"></span></div><div id="panProp" style="font-family:var(--mono);font-size:12px;color:var(--muted)">— leaderboard —</div></div><div class="ba-note">spring underline · panel cross-fade</div></div>
+  </div>
+</section>
+
+<!-- 10 season countdown -->
+<section class="zoom" id="z10">
+  <div class="zoom-head"><span class="zoom-num">10</span><div><h2>Season · conversion countdown</h2><p>"Next Conversion - March 10" is a deadline doing nothing. A live countdown and a filling season ring add urgency and rhythm to the whole page.</p></div><span class="zoom-region">HERO · SEASON</span></div>
+  <div class="ba">
+    <div class="ba-col now"><span class="ba-tag">NOW</span><div class="ba-stage"><div style="font-family:var(--mono);text-align:center"><div style="font-size:11px;color:var(--muted)">Next Conversion</div><div style="font-size:20px;margin-top:6px">March 10</div></div></div><div class="ba-note">static date</div></div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-col proposed"><span class="ba-tag prop">PROPOSED</span><div class="ba-stage"><div class="d-season"><div class="d-ring" id="seasonRing"><span class="cd" id="seasonCd">2d 04:11</span></div><div class="info"><div class="l">Next conversion</div><div class="v" id="seasonV">2d 04:11:32</div><div class="l" style="margin-top:6px">Season 27% elapsed</div></div></div></div><div class="ba-note">live countdown · season ring fills</div></div>
+  </div>
+</section>
+
+<footer><div class="fl">TAIL.TRADE · points-page motion proposals · built from the production <a href="https://github.com/frertommy/taildesign">/point source</a> + Figma node 2800-7593 · <a href="../trading-motion/">trading motion</a> · <a href="../motion-lab-3/">Lab III</a></div></footer>
+
+<script>
+function onVisible(el,cb){ new IntersectionObserver(es=>es.forEach(e=>cb(e.isIntersecting)),{threshold:.12}).observe(el); }
+const lerp=(a,b,t)=>a+(b-a)*t;
+const TRADERS=['0x7f…bx4u','0x3a…9e21','0xc4…d0a7','0x91…4f3b','0x2e…77c9','0xab…1d4e','0x58…aa30'];
+
+/* ── dot-matrix helper ── */
+function dotMatrix(canvas, animated){
+  const ctx=canvas.getContext('2d'); let W,H,raf,run=false,t=0,gap=10;
+  function size(){ const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio,2); canvas.width=r.width*d; canvas.height=r.height*d; W=r.width; H=r.height; ctx.setTransform(d,0,0,d,0,0); }
+  function inShape(nx,ny){ const x=(nx-0.5)*2.4,y=(ny-0.5)*2.4,r=Math.hypot(x,y),a=Math.atan2(y,x); return r<0.55+0.42*Math.pow(Math.abs(Math.cos(2*a)),0.6); }
+  function draw(){ ctx.clearRect(0,0,W,H); const cols=Math.floor(W/gap),rows=Math.floor(H/gap),ox=(W-cols*gap)/2+gap/2,oy=(H-rows*gap)/2+gap/2;
+    const phase=animated?(Math.sin(t)*0.5+0.5):1;
+    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){ const nx=i/cols,ny=j/rows,shape=inShape(nx,ny),noise=(Math.sin(i*12.9+j*78.2+t*3)*0.5+0.5);
+      const on=shape?(noise<0.4+phase*0.7):(noise<(1-phase)*0.22); if(!on)continue;
+      ctx.beginPath(); ctx.arc(ox+i*gap,oy+j*gap,1.7,0,7); ctx.fillStyle=`rgba(178,237,104,${shape?0.5+phase*0.5:0.2})`; ctx.fill(); } }
+  function loop(){ if(!run)return; raf=requestAnimationFrame(loop); t+=0.012; draw(); }
+  size(); draw(); addEventListener('resize',()=>{size();draw();});
+  if(animated) onVisible(canvas,v=>{ if(v&&!run){run=true;loop();} else if(!v){run=false;cancelAnimationFrame(raf);} });
+  return {draw};
+}
+dotMatrix(document.getElementById('heromx'), true);
+
+/* ── leaderboard rows in board ── */
+(function(){
+  const rows=[[1,'0x7f…bx4u','+$12,480','$1,284,900','842.5','up'],[2,'0x3a…9e21','+$8,210','$902,140','610.0','up'],[3,'0xc4…d0a7','-$1,940','$740,500','488.5','dn'],[4,'0x91…4f3b','+$3,050','$612,300','402.0','up'],[5,'0x2e…77c9','-$820','$540,110','356.5','dn'],[6,'0xab…1d4e','+$1,120','$498,700','312.0','up']];
+  document.getElementById('plrows').innerHTML=rows.map(r=>`<div class="pl-row"><span class="rk">${r[0]}</span><span>${r[1]}</span><span class="${r[5]==='up'?'pnl-up':'pnl-dn'}">${r[2]}</span><span>${r[3]}</span><span class="pts">${r[4]}</span></div>`).join('');
+})();
+
+/* ════ 01 POINTS COUNT ════ */
+(function(){
+  const el=document.getElementById('ptsProp'); let run=false,raf,disp=0; const target=2000;
+  function loop(){ if(!run)return; raf=requestAnimationFrame(loop); disp=lerp(disp,target,0.045); el.textContent=Math.round(disp).toLocaleString('en-US');
+    if(target-disp<1){ disp=target; el.textContent='2,000'; el.animate([{textShadow:'0 0 18px rgba(178,237,104,.9)',transform:'scale(1.08)'},{textShadow:'0 0 0 rgba(178,237,104,0)',transform:'scale(1)'}],{duration:600,easing:'ease-out'}); run=false; } }
+  onVisible(document.getElementById('z1'),v=>{ if(v){ clearInterval(window._p1); window._p1=setInterval(()=>{disp=0;run=true;cancelAnimationFrame(raf);loop();},3000); disp=0;run=true;loop(); } else {run=false;cancelAnimationFrame(raf);clearInterval(window._p1);} });
+})();
+
+/* ════ 02 DOT MATRIX ════ */
+dotMatrix(document.getElementById('mxNow'), false);
+dotMatrix(document.getElementById('mxProp'), true);
+
+/* ════ 03 RANK BADGE ════ */
+(function(){
+  const b=document.getElementById('rankBadge');
+  function play(){ b.animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1.15)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:600,easing:'cubic-bezier(.2,1.4,.4,1)'});
+    b.animate([{boxShadow:'0 0 0 0 rgba(178,237,104,.7)'},{boxShadow:'0 0 0 18px rgba(178,237,104,0)'}],{duration:800,easing:'ease-out'}); }
+  document.querySelectorAll('[data-replay="rankProp"]').forEach(x=>x.addEventListener('click',play));
+  onVisible(document.getElementById('z3'),v=>{ if(v){ play(); clearInterval(window._p3); window._p3=setInterval(play,2800);} else clearInterval(window._p3); });
+})();
+
+/* ════ 04 FLIP BOARD ════ */
+(function(){
+  const val='12 480 920'.replace(/ /g,''); // 12480920
+  function build(host){ host.innerHTML='$'+[...'00000000'].map(()=>`<span class="d"><span class="col">${[0,1,2,3,4,5,6,7,8,9].map(n=>`<span>${n}</span>`).join('')}</span></span>`).join(''); return [...host.querySelectorAll('.col')]; }
+  const now=build(document.getElementById('flipNow')), prop=build(document.getElementById('flipProp'));
+  const digits=('00000000'+val).slice(-8).split('').map(Number);
+  // NOW: set instantly
+  now.forEach((c,i)=>c.style.transform=`translateY(-${digits[i]*1.4}em)`);
+  function rollProp(){ prop.forEach((c,i)=>{ c.style.transition='none'; c.style.transform='translateY(0)'; c.getBoundingClientRect();
+    setTimeout(()=>{ c.style.transition='transform 1.1s cubic-bezier(.16,1,.3,1)'; c.style.transform=`translateY(-${digits[i]*1.4}em)`; }, i*90); }); }
+  onVisible(document.getElementById('z4'),v=>{ if(v){ rollProp(); clearInterval(window._p4); window._p4=setInterval(rollProp,3200);} else clearInterval(window._p4); });
+})();
+
+/* ════ 05 COPY ════ */
+(function(){
+  const now=document.getElementById('copyNow'); now.addEventListener('click',()=>{ now.textContent='Copied!'; setTimeout(()=>now.textContent='Copy ⧉',1500); });
+  const prop=document.getElementById('copyProp'), code=document.getElementById('copyCode'), stage=prop.closest('.ba-stage');
+  function play(){ prop.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B2ED68" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> Copied!'; prop.style.color='var(--green)';
+    code.animate([{background:'rgba(178,237,104,.3)',borderColor:'var(--green)'},{background:'var(--panel2)',borderColor:'var(--border)'}],{duration:600,easing:'ease-out'});
+    let t=document.createElement('div'); t.className='d-toast'; t.innerHTML='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#B2ED68" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> Link copied'; stage.appendChild(t);
+    t.animate([{opacity:0,transform:'translateX(20px)'},{opacity:1,transform:'translateX(0)'}],{duration:300,easing:'cubic-bezier(.16,1,.3,1)'});
+    setTimeout(()=>{ t.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}); setTimeout(()=>t.remove(),300); },1600);
+    setTimeout(()=>{ prop.innerHTML='Copy ⧉'; prop.style.color='#fff'; },1900); }
+  prop.addEventListener('click',play);
+  onVisible(document.getElementById('z5'),v=>{ if(v){ clearInterval(window._p5); window._p5=setInterval(play,3000);} else clearInterval(window._p5); });
+})();
+
+/* ════ 06 GENERATE ════ */
+(function(){
+  const now=document.getElementById('genNow');
+  function nowPlay(){ now.innerHTML='<button class="d-genbtn">Generate Link</button>'; const b=now.firstElementChild;
+    const go=()=>{ now.innerHTML='<div class="d-code">tail.trade/r/3KLPVXQ</div>'; setTimeout(nowPlay,1700); }; b.onclick=go; now._t=setTimeout(go,1300); }
+  const prop=document.getElementById('genProp'), stage=prop.closest('.ba-stage');
+  function propPlay(){ prop.innerHTML='<button class="d-genbtn">Generate Link</button>'; const b=prop.firstElementChild;
+    const go=()=>{ b.innerHTML='<span class="spinner"></span> Generating…';
+      setTimeout(()=>{ prop.innerHTML='<div class="d-code" style="opacity:0">tail.trade/r/3KLPVXQ</div>'; const c=prop.firstElementChild;
+        c.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],{duration:400,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'}); setTimeout(()=>c.style.opacity=1,400);
+        sparkle(stage); setTimeout(propPlay,2000); },1100); };
+    b.onclick=go; prop._t=setTimeout(go,1300); }
+  function sparkle(host){ for(let i=0;i<10;i++){ const s=document.createElement('div'); s.textContent='✦'; s.style.cssText='position:absolute;left:50%;top:50%;color:var(--green);font-size:'+(8+Math.random()*8)+'px;pointer-events:none';
+    host.appendChild(s); const a=Math.random()*6.28,d=30+Math.random()*50; s.animate([{transform:'translate(-50%,-50%) scale(0)',opacity:1},{transform:`translate(${Math.cos(a)*d-50}%,${Math.sin(a)*d-50}%) scale(1)`,opacity:0}],{duration:700,easing:'ease-out'}); setTimeout(()=>s.remove(),700); } }
+  let run=false; onVisible(document.getElementById('z6'),v=>{ if(v&&!run){run=true;nowPlay();propPlay();} else if(!v){run=false;clearTimeout(now._t);clearTimeout(prop._t);} });
+})();
+
+/* ════ 07 ENTRANCE ════ */
+(function(){
+  const data=[[1,'0x7f…bx4u','842.5',true],[2,'0x3a…9e21','610.0'],[3,'0xc4…d0a7','488.5'],[4,'0x91…4f3b','402.0'],[5,'0x2e…77c9','356.5']];
+  const rowHTML=r=>`<div class="d-lrow" style="${r[3]?'background:var(--green-bg)':''}"><span class="rk">${r[0]}</span><span>${r[1]}${r[3]?' (you)':''}</span><span class="pts">${r[2]}</span></div>`;
+  const now=document.getElementById('entNow'), prop=document.getElementById('entProp');
+  now.innerHTML=data.map(rowHTML).join('');
+  function play(){ prop.innerHTML=data.map(rowHTML).join(''); [...prop.children].forEach((el,i)=>{ el.style.opacity=0;
+    el.animate([{opacity:0,transform:'translateX(-24px)'},{opacity:1,transform:'translateX(0)'}],{duration:420,delay:i*90,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'}); setTimeout(()=>el.style.opacity=1,420+i*90);
+    if(data[i][3])setTimeout(()=>el.animate([{boxShadow:'0 0 0 0 rgba(178,237,104,.5)'},{boxShadow:'0 0 0 8px rgba(178,237,104,0)'}],{duration:700}),420+i*90); }); }
+  document.querySelectorAll('[data-replay="entProp"]').forEach(x=>x.addEventListener('click',play));
+  onVisible(document.getElementById('z7'),v=>{ if(v){ play(); clearInterval(window._p7); window._p7=setInterval(play,3400);} else clearInterval(window._p7); });
+})();
+
+/* ════ 08 RESHUFFLE ════ */
+(function(){
+  let rows=[{id:'A',n:'0x7f…bx4u',p:842},{id:'B',n:'0x3a…9e21',p:610},{id:'C',n:'0xc4…d0a7',p:488},{id:'D',n:'0x91…4f3b',p:402},{id:'E',n:'0x2e…77c9',p:356}];
+  const now=document.getElementById('shNow'), prop=document.getElementById('shProp');
+  function render(host,withArrows,prev){ host.innerHTML=rows.map((r,i)=>{ let arr=''; if(withArrows&&prev){ const old=prev.indexOf(r.id); if(old>i)arr=' <span class="d-arrow-up">▲</span>'; else if(old<i)arr=' <span class="d-arrow-dn">▼</span>'; }
+    return `<div class="d-lrow" data-id="${r.id}"><span class="rk">#${i+1}</span><span>${r.n}${arr}</span><span class="pts">${r.p}</span></div>`; }).join(''); }
+  render(now,false); render(prop,false);
+  function shuffle(){ const prev=rows.map(r=>r.id);
+    // bump random points and re-sort
+    rows.forEach(r=>r.p+=Math.random()*120-30|0); rows.sort((a,b)=>b.p-a.p);
+    // NOW: instant
+    render(now,false);
+    // PROP: FLIP
+    const first={}; [...prop.children].forEach(el=>first[el.dataset.id]=el.getBoundingClientRect().top);
+    render(prop,true,prev);
+    [...prop.children].forEach(el=>{ const id=el.dataset.id; if(first[id]!=null){ const d=first[id]-el.getBoundingClientRect().top;
+      if(d){ el.style.transform=`translateY(${d}px)`; el.style.transition='none'; requestAnimationFrame(()=>{ el.style.transition='transform .6s cubic-bezier(.16,1,.3,1)'; el.style.transform=''; }); } } });
+  }
+  onVisible(document.getElementById('z8'),v=>{ if(v){ clearInterval(window._p8); window._p8=setInterval(shuffle,2000);} else clearInterval(window._p8); });
+})();
+
+/* ════ 09 TABS ════ */
+(function(){
+  function wire(wrap,ul,pan,spring){ const tabs=[...wrap.querySelectorAll('.d-tab')]; const labels=['— leaderboard —','— points history —'];
+    function move(el){ if(!ul)return; ul.style.display='block'; const wr=wrap.getBoundingClientRect(),r=el.getBoundingClientRect(); ul.style.transition=spring?'left .5s cubic-bezier(.34,1.56,.4,1), width .5s':'none'; ul.style.left=(r.left-wr.left)+'px'; ul.style.width=r.width+'px'; }
+    function sel(k){ tabs.forEach((t,i)=>t.classList.toggle('on',i===k)); move(tabs[k]); pan.textContent=labels[k]; if(spring)pan.animate([{opacity:0},{opacity:1}],{duration:300}); }
+    tabs.forEach((t,i)=>t.onclick=()=>sel(i)); if(ul)move(tabs[0]);
+    return { cycle(){ const cur=tabs.findIndex(t=>t.classList.contains('on')); sel(cur?0:1); } };
+  }
+  const now=wire(document.getElementById('tabNow'),null,document.getElementById('panNow'),false);
+  const prop=wire(document.getElementById('tabProp'),document.getElementById('ulProp'),document.getElementById('panProp'),true);
+  onVisible(document.getElementById('z9'),v=>{ if(v){ clearInterval(window._p9); window._p9=setInterval(()=>{now.cycle();prop.cycle();},2000);} else clearInterval(window._p9); });
+})();
+
+/* ════ 10 COUNTDOWN ════ */
+(function(){
+  const ring=document.getElementById('seasonRing'), cd=document.getElementById('seasonCd'), v=document.getElementById('seasonV');
+  let total=2*86400+4*3600+11*60+32, t=total, run=false,raf,last=performance.now(), seasonFrac=0.27;
+  function fmt(s){ const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sec=Math.floor(s%60); return {short:`${d}d ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`, long:`${d}d ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`}; }
+  function loop(n){ if(!run)return; raf=requestAnimationFrame(loop); const dt=(n-last)/1000; last=n; t-=dt*3600; if(t<0)t=total; // sped up
+    const f=fmt(t); cd.textContent=f.short; v.textContent=f.long;
+    seasonFrac=0.27+(1-t/total)*0.0; ring.style.background=`conic-gradient(var(--green) ${(1-t/total)*360}deg, var(--chip) 0deg)`;
+  }
+  onVisible(document.getElementById('z10'),vis=>{ if(vis){run=true;last=performance.now();raf=requestAnimationFrame(loop);} else {run=false;cancelAnimationFrame(raf);} });
+})();
+</script>
+</body>
+</html>

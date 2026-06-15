@@ -1,0 +1,65 @@
+/**
+ * TAIL.TRADE — Design Tokens (framework-agnostic CSS custom properties)
+ * Source of truth: services/frontend/src/app/globals.css @ custom_perp/production
+ * Drop this file into any project and reference var(--tail-*) anywhere.
+ */
+
+:root {
+  /* ── Surfaces ─────────────────────────────────────────── */
+  --tail-bg-primary: #0c0e12;      /* app background (product) */
+  --tail-bg-secondary: #0f1419;    /* cards, popovers */
+  --tail-bg-tertiary: #1a1f26;     /* inputs, secondary surfaces */
+  --tail-bg-quaternary: #34363a;   /* raised elements */
+  --tail-bg-hover: #1f252e;        /* hover states */
+  --tail-bg-landing: #242629;      /* marketing/landing background */
+  --tail-border: #2a3038;
+  --tail-border-landing: #242629;
+
+  /* ── Text ─────────────────────────────────────────────── */
+  --tail-text-primary: #e6e8eb;
+  --tail-text-secondary: #8c919a;
+  --tail-text-muted: #5c6370;
+  --tail-text-nav: #999da3;        /* landing nav links */
+  --tail-text-landing: #eef1f6;    /* landing body text */
+
+  /* ── Brand accent — "Tail Lime" ───────────────────────── */
+  --tail-green: #b2ed68;           /* LONG, CTAs, logo hover */
+  --tail-green-light: #c4f285;
+  --tail-green-dark: #93d44a;
+
+  /* ── Signal red — "Short Crimson" ─────────────────────── */
+  --tail-red: #b30f43;             /* SHORT, losses, destructive */
+  --tail-red-light: #d4135a;
+  --tail-red-dark: #8c0b34;
+
+  /* ── Info cyan ────────────────────────────────────────── */
+  --tail-cyan: #00d9f5;
+  --tail-cyan-light: #33e3f7;
+  --tail-cyan-dark: #00b8d4;
+
+  /* ── Charts (ordered) ─────────────────────────────────── */
+  --tail-chart-1: #b2ed68;
+  --tail-chart-2: #00d9f5;
+  --tail-chart-3: #b30f43;
+  --tail-chart-4: #8c919a;
+  --tail-chart-5: #c4f285;
+
+  /* ── Typography ───────────────────────────────────────── */
+  --tail-font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --tail-font-mono: 'Space Mono', ui-monospace, monospace;
+  --tail-font-size-body: 14px;
+  --tail-line-height-body: 1.5;
+  /* Hero scale: 28px mobile → 36px sm → 48px xl (uppercase, mono) */
+
+  /* ── Radii ────────────────────────────────────────────── */
+  --tail-radius: 0.625rem;                       /* 10px base */
+  --tail-radius-sm: calc(var(--tail-radius) - 4px);
+  --tail-radius-md: calc(var(--tail-radius) - 2px);
+  --tail-radius-lg: var(--tail-radius);
+  --tail-radius-xl: calc(var(--tail-radius) + 4px);
+
+  /* ── Chrome ───────────────────────────────────────────── */
+  --tail-nav-height: 64px;
+  --tail-nav-blur: blur(12px);
+  --tail-nav-bg-scrolled: rgba(12, 14, 18, 0.8);
+}

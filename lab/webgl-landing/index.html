@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAIL.TRADE — Every Team Has a Price</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        tail: {
+          bg:'#0c0e12', panel:'#0f1419', t3:'#1a1f26', border:'#2a3038',
+          text:'#e6e8eb', sub:'#8c919a', muted:'#5c6370',
+          lime:'#b2ed68', limel:'#c4f285', red:'#b30f43', redl:'#d4135a',
+        },
+      },
+      fontFamily: {
+        mono: ["'Space Mono'", 'ui-monospace', 'monospace'],
+        sans: ["'Space Grotesk'", 'sans-serif'],
+      },
+    },
+  },
+}
+</script>
+<style>
+  html,body{background:#0c0e12;color:#e6e8eb;-webkit-font-smoothing:antialiased;font-feature-settings:'cv11','ss01'}
+  ::selection{background:#b2ed68;color:#0c0e12}
+  ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0f1419}::-webkit-scrollbar-thumb{background:#5c6370;border-radius:9999px}
+  #gl{position:fixed;inset:0;z-index:0}
+  .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(12,14,18,.85) 100%);}
+  .scan{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;
+    background:repeating-linear-gradient(0deg, transparent 0 3px, #000 3px 4px);}
+  @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .marquee-track{animation:marquee 36s linear infinite}
+  .marquee:hover .marquee-track{animation-play-state:paused}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+  .blink{animation:blink 1.6s ease-in-out infinite}
+  @keyframes floaty{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-10px);opacity:1}}
+  .sparkle{position:absolute;color:#b2ed68;animation:floaty 5s ease-in-out infinite;pointer-events:none;text-shadow:0 0 14px #b2ed68}
+  .btn-market{transition:all .15s}
+  .btn-market.active-long{background:#b2ed68;color:#0c0e12;border-color:#b2ed68}
+  .btn-market.active-short{background:#b30f43;color:#fff;border-color:#b30f43}
+  @media (prefers-reduced-motion: reduce){.marquee-track,.blink,.sparkle{animation:none}}
+</style>
+</head>
+<body class="font-sans text-[14px] leading-relaxed">
+
+<canvas id="gl"></canvas>
+<div class="vignette"></div>
+<div class="scan"></div>
+
+<!-- ───────── NAV ───────── -->
+<nav class="fixed top-0 inset-x-0 z-20 h-16 flex items-center justify-between px-6 sm:px-10 border-b border-tail-t3/80 backdrop-blur-[2px]">
+  <svg viewBox="0 0 117 24" fill="none" class="h-5 w-auto" aria-label="TAIL.TRADE">
+    <g fill="#e6e8eb">
+      <path d="M17.9868 13C17.9868 15.2091 19.7763 17 21.9839 17H23.9824V18H21.9839C19.7763 18 17.9868 19.7909 17.9868 22V24H16.9875V22C16.9875 19.7909 15.198 18 12.9905 18H10.9919V17H12.9905C15.198 17 16.9875 15.2091 16.9875 13V3H17.9868V13Z"/>
+      <path d="M6.99486 2C6.99486 4.20914 8.78441 6 10.9919 6H12.9905V7H10.9919C8.78441 7 6.99486 8.79086 6.99486 11V21H5.9956V11C5.9956 8.79086 4.20605 7 1.99853 7H0V6H1.99853C4.20605 6 5.9956 4.20914 5.9956 2V0H6.99486V2Z"/>
+      <path d="M71.0211 15.1357C71.3173 15.1358 71.5706 15.2444 71.7754 15.458L71.8515 15.5371C72.0167 15.7276 72.1003 15.9552 72.1004 16.2158C72.1004 16.5136 71.9912 16.7721 71.7774 16.9863C71.5716 17.1922 71.3172 17.2959 71.0211 17.2959C70.7249 17.2959 70.4665 17.1927 70.2521 16.9883L70.2492 16.9854C70.045 16.7708 69.9418 16.5122 69.9418 16.2158C69.9418 15.9195 70.0454 15.6649 70.2511 15.459C70.4652 15.245 70.7236 15.1357 71.0211 15.1357Z"/>
+      <path d="M40.2985 8.3916H37.4442V17.0996H36.0692V8.3916H33.2158V7.09961H40.2985V8.3916Z"/>
+      <path clip-rule="evenodd" fill-rule="evenodd" d="M46.5234 7.1709L49.5291 17.0996H48.0604L48.0389 17.0283L47.3471 14.6641H43.2993L42.6074 17.0283L42.5859 17.0996H41.1173L44.1219 7.1709L44.1434 7.09961H46.502L46.5234 7.1709ZM43.6789 13.3721H46.9665L45.3319 7.80371H45.3144L43.6789 13.3721Z"/>
+      <path d="M57.0948 8.3916H54.5761V15.8076H57.0948V17.0996H50.6835V15.8076H53.2012V8.3916H50.6835V7.09961H57.0948V8.3916Z"/>
+      <path d="M60.6664 15.8076H65.7866V17.0996H59.2914V7.09961H60.6664V15.8076Z"/>
+      <path d="M83.1284 8.3916H80.274V17.0996H78.8991V8.3916H76.0457V7.09961H83.1284V8.3916Z"/>
+      <path clip-rule="evenodd" fill-rule="evenodd" d="M88.559 7.09961C89.0707 7.09965 89.5209 7.17585 89.9076 7.33008C90.2911 7.47398 90.6121 7.67228 90.8659 7.92578C91.1285 8.17882 91.3239 8.47658 91.4504 8.81738C91.5853 9.14627 91.6524 9.49424 91.6524 9.86035V10.2803C91.6524 10.6638 91.5436 11.0443 91.3314 11.4209C91.1334 11.788 90.8277 12.0703 90.4209 12.2725V12.2979C90.6806 12.3551 90.8935 12.4708 91.0532 12.6494C91.2333 12.8509 91.3167 13.1298 91.3167 13.4717V17.0996H89.9417V13.7236C89.9417 13.4954 89.8883 13.3358 89.7973 13.2295C89.7136 13.1317 89.5545 13.0684 89.286 13.0684H86.336V17.0996H84.961V7.09961H88.559ZM86.336 11.7764H88.4185C89.0694 11.7764 89.5308 11.6378 89.8217 11.3809C90.1211 11.1153 90.2774 10.726 90.2774 10.1963V9.94434C90.2774 9.47408 90.1229 9.10551 89.8198 8.82812L89.8178 8.82617C89.5269 8.54356 89.0674 8.3916 88.4185 8.3916H86.336V11.7764Z"/>
+      <path clip-rule="evenodd" fill-rule="evenodd" d="M97.9193 7.1709L100.925 17.0996H99.4562L99.4348 17.0283L98.7429 14.6641H94.6951L94.0032 17.0283L93.9818 17.0996H92.5131L95.5177 7.1709L95.5392 7.09961H97.8978L97.9193 7.1709ZM95.0747 13.3721H98.3623L96.7278 7.80371H96.7102L95.0747 13.3721Z"/>
+      <path clip-rule="evenodd" fill-rule="evenodd" d="M105.243 7.09961C106.469 7.09964 107.386 7.39218 107.972 7.99805C108.558 8.60362 108.84 9.55905 108.84 10.8398V13.3604C108.84 14.641 108.558 15.5956 107.972 16.2012C107.386 16.8073 106.469 17.0996 105.243 17.0996H101.925V15.7939H102.764V8.3916H101.925V7.09961H105.243ZM104.139 15.8076H105.075C105.498 15.8076 105.857 15.7665 106.153 15.6855C106.457 15.6052 106.703 15.4725 106.894 15.29C107.084 15.0993 107.225 14.8453 107.315 14.5234L107.316 14.5205C107.414 14.1974 107.465 13.7836 107.465 13.2764V10.9238C107.465 10.4166 107.414 10.0028 107.316 9.67969L107.239 9.44824C107.152 9.23373 107.036 9.06052 106.894 8.9248L106.893 8.92285C106.702 8.73157 106.457 8.59473 106.154 8.51465C105.858 8.4337 105.498 8.39162 105.075 8.3916H104.139V15.8076Z"/>
+      <path d="M116.916 8.3916H112.16V11.4404H116.832V12.7324H112.16V15.8076H117V17.0996H110.785V7.09961H116.916V8.3916Z"/>
+    </g>
+  </svg>
+  <div class="flex items-center gap-4">
+    <span class="hidden sm:flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-tail-muted uppercase">
+      <span class="w-1.5 h-1.5 rounded-full bg-tail-lime blink"></span>23 markets live
+    </span>
+    <a href="https://tail.trade" class="font-sans font-medium text-[13px] bg-tail-lime text-tail-bg rounded-md px-4 py-2 hover:bg-tail-limel transition-colors">Launch App</a>
+  </div>
+</nav>
+
+<!-- ───────── HERO ───────── -->
+<main class="relative z-10">
+  <section class="min-h-screen flex flex-col justify-center px-6 sm:px-10 max-w-6xl mx-auto pt-16">
+    <span class="sparkle text-xl" style="top:24%;left:8%">✦</span>
+    <span class="sparkle text-xs" style="top:62%;left:4%;animation-delay:1.4s">✦</span>
+    <span class="sparkle text-sm" style="top:30%;right:7%;animation-delay:2.6s">✦</span>
+
+    <div class="max-w-2xl">
+      <p class="font-mono text-[11px] tracking-[0.3em] text-tail-muted uppercase mb-6">
+        <span class="text-tail-lime">●</span>&nbsp; tail.trade lab — the first perp for sports
+      </p>
+      <h1 class="font-mono font-bold uppercase text-[clamp(30px,5.2vw,56px)] leading-[1.08] tracking-tight">
+        Every team<br>has a price.
+      </h1>
+      <p class="text-tail-sub text-[15px] max-w-md mt-6">
+        A live market for every club — moving with matches, news, injuries and transfers.
+        The ball is the market. Pick a side and move it.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-3 mt-8">
+        <button id="btn-long" class="btn-market font-mono font-bold uppercase text-[12px] tracking-wider border border-tail-lime text-tail-lime rounded-md px-5 py-3 hover:bg-tail-lime hover:text-tail-bg">
+          Long Arsenal ↗
+        </button>
+        <button id="btn-short" class="btn-market font-mono font-bold uppercase text-[12px] tracking-wider border border-tail-red text-tail-redl rounded-md px-5 py-3 hover:bg-tail-red hover:text-white">
+          Short PSG ↘
+        </button>
+        <span class="font-mono text-[10px] text-tail-muted uppercase tracking-[0.15em] ml-1">← click to move the market</span>
+      </div>
+
+      <div class="flex gap-10 mt-14 font-mono text-[11px] uppercase tracking-[0.15em] text-tail-muted">
+        <div>30x<br><span class="text-tail-sub normal-case tracking-normal font-sans text-[12px]">leverage</span></div>
+        <div>0%<br><span class="text-tail-sub normal-case tracking-normal font-sans text-[12px]">orderbook slippage</span></div>
+        <div>1<span class="text-tail-lime">✦</span><br><span class="text-tail-sub normal-case tracking-normal font-sans text-[12px]">oracle, every club</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── CTA STRIP ───────── -->
+  <section class="border-t border-tail-t3 bg-tail-bg/70 backdrop-blur-sm">
+    <div class="max-w-6xl mx-auto px-6 sm:px-10 py-20 text-center">
+      <h2 class="font-mono font-bold uppercase text-[clamp(20px,3vw,30px)]">The Hyperliquid of sports. <span class="text-tail-lime">Join us.</span></h2>
+      <p class="text-tail-sub mt-3 text-[13px]">Non-custodial settlement on Solana · Audited by Trail of Bits, OpenZeppelin, Halborn &amp; Sherlock</p>
+      <div class="flex justify-center gap-3 mt-8">
+        <a href="https://tail.trade" class="font-sans font-medium text-[13px] bg-tail-lime text-tail-bg rounded-md px-6 py-3 hover:bg-tail-limel transition-colors">Launch App</a>
+        <a href="https://docs.tail.trade" class="font-sans font-medium text-[13px] border border-tail-border rounded-md px-6 py-3 hover:bg-tail-t3 transition-colors">Read Docs</a>
+      </div>
+    </div>
+    <footer class="border-t border-tail-t3 px-6 sm:px-10 py-5 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.15em] text-tail-muted">
+      <span>TAIL.TRADE — lab/webgl-landing</span>
+      <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-tail-lime blink"></span>all systems operational</span>
+    </footer>
+  </section>
+</main>
+
+<!-- ───────── TICKER MARQUEE ───────── -->
+<div class="marquee fixed bottom-0 inset-x-0 z-20 border-t border-tail-t3 bg-tail-bg/85 backdrop-blur-sm overflow-hidden">
+  <div class="marquee-track flex w-max font-mono text-[11px] uppercase tracking-wider py-2.5" id="ticker"></div>
+</div>
+
+<script>
+  const CLUBS = [
+    ['ARS', 222.52, -2.52], ['LIV', 348.80, 2.25], ['AVL', 205.20, -1.34],
+    ['CHE', 121.20, 2.45], ['BAR', 149.54, 1.20], ['RMA', 102.20, -0.45],
+    ['NEW', 182.90, 1.52], ['PSG', 87.34, -1.80], ['MCI', 9.90, 0.92],
+    ['BAY', 215.91, 0.65], ['MUN', 8.10, -2.60],
+  ];
+  const cell = ([s,p,c]) => `<span class="flex items-center gap-2 px-5 shrink-0">
+      <span class="text-tail-text">${s}</span>
+      <span class="text-tail-sub">$${p.toFixed(2)}</span>
+      <span class="${c>=0?'text-tail-lime':'text-tail-redl'}">${c>=0?'+':''}${c.toFixed(2)}% ${c>=0?'▲':'▼'}</span>
+      <span class="text-tail-t3">·</span></span>`;
+  const half = CLUBS.map(cell).join('');
+  document.getElementById('ticker').innerHTML = half + half;
+</script>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
+renderer.setClearColor(0x0c0e12, 1);
+const DPR = Math.min(devicePixelRatio, 2);
+renderer.setPixelRatio(DPR);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x0c0e12, 9, 17);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
+camera.position.set(1.4, 0.35, 7.4);
+
+// floor grid — floodlit pitch
+const grid = new THREE.GridHelper(34, 34, 0x1a2027, 0x12161c);
+grid.position.y = -2.55;
+scene.add(grid);
+
+// ── particle system: football ⇄ price line ──
+const N = 8400, COLS = 150, PER = N / COLS;
+const posA = new Float32Array(N*3), posB = new Float32Array(N*3), posC = new Float32Array(N*3);
+const cUp = new Float32Array(N*3), cDn = new Float32Array(N*3);
+const seed = new Float32Array(N), size = new Float32Array(N);
+
+// sphere target (fibonacci)
+const R = 2.0, GA = Math.PI * (3 - Math.sqrt(5));
+for (let i = 0; i < N; i++) {
+  const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y*y), th = GA * i;
+  posA[i*3]   = Math.cos(th) * r * R;
+  posA[i*3+1] = y * R + 0.25;
+  posA[i*3+2] = Math.sin(th) * r * R;
+}
+
+// price walks — pump & dump share the first 55% of the path
+function walk(crash) {
+  const p = [0]; let v = 0;
+  for (let j = 1; j < COLS; j++) {
+    const x = j / (COLS - 1);
+    let drift = 0.012;
+    if (x > 0.55) drift = crash ? -0.05 : 0.045;
+    v = v * 0.92 + drift + (Math.sin(j*7.3 + (crash?40:0)) * 0.5 + (frac(j*0.7137) - 0.5)) * 0.035;
+    p.push(p[j-1] + v);
+  }
+  return p;
+}
+const frac = x => x - Math.floor(x);
+const up = walk(false), dn = walk(true);
+const norm = arr => {
+  const mn = Math.min(...up, ...dn), mx = Math.max(...up, ...dn);
+  return arr.map(v => ((v - mn) / (mx - mn) - 0.45) * 3.6);
+};
+const upN = norm(up), dnN = norm(dn);
+
+function fillChart(buf, path) {
+  for (let j = 0; j < COLS; j++) {
+    const x = -0.7 + 5.4 * (j / (COLS - 1));
+    const y0 = path[Math.max(0, j-1)], y1 = path[j];
+    for (let k = 0; k < PER; k++) {
+      const i = j * PER + k, t = k / PER;
+      const last = j >= COLS - 2; // hot cluster at the live end
+      buf[i*3]   = x + (frac(i*0.317) - 0.5) * 0.06;
+      buf[i*3+1] = y0 + (y1 - y0) * t + (frac(i*0.731) - 0.5) * (last ? 0.05 : 0.14);
+      buf[i*3+2] = (frac(i*0.519) - 0.5) * (last ? 0.05 : 0.3);
+    }
+  }
+}
+fillChart(posB, upN); fillChart(posC, dnN);
+
+// colors
+const LIME = new THREE.Color('#b2ed68'), LIMEL = new THREE.Color('#d8f7ad');
+const RED = new THREE.Color('#d4135a'), REDL = new THREE.Color('#ff5c8d');
+const DIM = new THREE.Color('#5a6470'), BRIGHT = new THREE.Color('#aeb6c2');
+for (let i = 0; i < N; i++) {
+  seed[i] = Math.random();
+  const col = Math.floor(i / PER), xf = col / (COLS - 1);
+  const r = Math.random();
+  const base = r < 0.16 ? LIME : (r < 0.2 ? BRIGHT : DIM);
+  let u = base, d = base;
+  if (xf > 0.86) { u = r < 0.75 ? LIME : LIMEL; d = r < 0.75 ? RED : REDL; } // glowing live end
+  cUp.set([u.r, u.g, u.b], i*3); cDn.set([d.r, d.g, d.b], i*3);
+  const last = col >= COLS - 2;
+  size[i] = last ? 7 + seed[i]*5 : (r > 0.985 ? 6 : 1.7 + seed[i]*2.6);
+}
+
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(posA.slice(), 3)); // required by three
+geo.setAttribute('posA', new THREE.BufferAttribute(posA, 3));
+geo.setAttribute('posB', new THREE.BufferAttribute(posB, 3));
+geo.setAttribute('posC', new THREE.BufferAttribute(posC, 3));
+geo.setAttribute('cUp', new THREE.BufferAttribute(cUp, 3));
+geo.setAttribute('cDn', new THREE.BufferAttribute(cDn, 3));
+geo.setAttribute('seed', new THREE.BufferAttribute(seed, 1));
+geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+
+const uniforms = {
+  uTime: { value: 0 }, uProgress: { value: 0 }, uDir: { value: 0 }, uPR: { value: DPR },
+};
+const mat = new THREE.ShaderMaterial({
+  uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: `
+    attribute vec3 posA, posB, posC, cUp, cDn;
+    attribute float seed, aSize;
+    uniform float uTime, uProgress, uDir, uPR;
+    varying vec3 vColor; varying float vTw; varying float vT;
+    void main(){
+      float stag = fract(seed*13.71) * 0.3;
+      float t = clamp((uProgress - stag) / 0.7, 0.0, 1.0);
+      t = t*t*(3.0-2.0*t);
+      vT = t;
+      float a = uTime * 0.14;
+      mat2 rot = mat2(cos(a), -sin(a), sin(a), cos(a));
+      vec3 pa = posA; pa.xz = rot * pa.xz;
+      pa += normalize(pa) * sin(uTime*0.9 + seed*40.0) * 0.022;
+      vec3 target = mix(posB, posC, uDir);
+      vec3 p = mix(pa, target, t);
+      p.y += sin(3.14159 * t) * (0.4 + fract(seed*5.31)*0.5) * (fract(seed*3.7) - 0.5) * 2.0 * 0.45;
+      vColor = mix(cUp, cDn, uDir);
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      vTw = 0.72 + 0.45 * sin(uTime*2.2 + seed*97.0);
+      gl_PointSize = aSize * vTw * uPR * (10.5 / -mv.z) * (1.0 + vT * 0.4);
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: `
+    varying vec3 vColor; varying float vTw; varying float vT;
+    void main(){
+      float d = length(gl_PointCoord - 0.5);
+      float alpha = pow(smoothstep(0.5, 0.0, d), 2.1);
+      gl_FragColor = vec4(vColor * (1.0 + vT * 0.55), alpha * vTw * (0.6 + vT * 0.85));
+    }`,
+});
+scene.add(new THREE.Points(geo, mat));
+
+// ── state machine: ball ⇄ chart, auto-cycle + user override ──
+let pTarget = 0, dirTarget = 0, autoTimer = 0, mx = 0, my = 0;
+const btnL = document.getElementById('btn-long'), btnS = document.getElementById('btn-short');
+function setMarket(dir) {
+  dirTarget = dir; pTarget = 1; autoTimer = 0;
+  btnL.classList.toggle('active-long', dir === 0);
+  btnS.classList.toggle('active-short', dir === 1);
+  setTimeout(() => { btnL.classList.remove('active-long'); btnS.classList.remove('active-short'); }, 4200);
+}
+btnL.addEventListener('click', () => setMarket(0));
+btnS.addEventListener('click', () => setMarket(1));
+addEventListener('pointermove', e => {
+  mx = (e.clientX / innerWidth - 0.5) * 2;
+  my = (e.clientY / innerHeight - 0.5) * 2;
+});
+// deep-linkable states for demos & screenshots: #long pumps, #short dumps
+const hash = location.hash.replace('#', '');
+if (hash === 'long' || hash === 'short') {
+  dirTarget = hash === 'short' ? 1 : 0;
+  uniforms.uDir.value = dirTarget;
+  pTarget = 1; uniforms.uProgress.value = 1;
+  autoTimer = -1e9; // hold the state
+}
+
+// expose for testing
+window.TAIL = { setMarket, uniforms, geo, mat, renderer, scene, camera };
+
+let frames = 0;
+function resize() {
+  const w = Math.max(innerWidth, 1), h = Math.max(innerHeight, 1);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.render(scene, camera); // immediate frame so restored/hidden tabs never show a blank canvas
+}
+addEventListener('resize', resize); resize();
+
+const clock = new THREE.Clock();
+let elapsed = 0;
+function tick() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  elapsed += dt; autoTimer += dt;
+  // auto-cycle: 6s ball → pump → 6s → ball …
+  if (autoTimer > 6.5) { pTarget = pTarget === 0 ? 1 : 0; if (pTarget === 1) dirTarget = 0; autoTimer = 0; }
+  uniforms.uTime.value = elapsed;
+  uniforms.uProgress.value += (pTarget - uniforms.uProgress.value) * Math.min(1, dt * 2.2);
+  uniforms.uDir.value += (dirTarget - uniforms.uDir.value) * Math.min(1, dt * 3.5);
+  camera.position.x += (1.4 + mx * 0.45 - camera.position.x) * dt * 2;
+  camera.position.y += (0.35 - my * 0.3 - camera.position.y) * dt * 2;
+  camera.lookAt(0.6, 0.15, 0);
+  renderer.render(scene, camera);
+  frames++;
+  if (!reduced) requestAnimationFrame(tick);
+}
+if (reduced) { uniforms.uTime.value = 1; renderer.render(scene, camera); addEventListener('resize', () => renderer.render(scene, camera)); }
+else tick();
+</script>
+</body>
+</html>
